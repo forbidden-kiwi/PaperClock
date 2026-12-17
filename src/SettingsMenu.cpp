@@ -109,8 +109,8 @@ void settingsBeginEdit() {
 void settingsAdjustDraft(int deltaSteps) {
   if (!editing) return;
   const SettingItem &item = kItems[selectedIndex];
-  // A percentage stops at its ends. Other values keep wrapping.
-  if (item.style == ValueStyle::Number) {
+  // A percentage and the time zone stop at their ends. Other values wrap.
+  if (item.style == ValueStyle::Number || item.style == ValueStyle::Utc) {
     int next = draftValue + deltaSteps * item.step;
     if (next < item.minValue) next = item.minValue;
     if (next > item.maxValue) next = item.maxValue;
