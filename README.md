@@ -1,39 +1,28 @@
 # PaperClock
 
-PaperClock is an E-ink clock. It shows the time, the date, and the weather for one place.
+PaperClock is a desk clock. A 5.79" e-paper panel shows the time, the date, and the weather for one place. The same settings can be changed on the clock or from a phone on the same network. New firmware can be installed from a GitHub release, from a file, or from a link.
 
-## Features
+This code is an adaptation and further development of [PaperWake](https://github.com/bricoleering/paperwake) by Bricoleering. PaperWake is the base: an alarm clock with wake-up sounds and a wake-up light, written for the same CrowPanel. PaperClock keeps that panel, the encoder, and the frontlight, and carries the firmware on as a clock. The enclosure files are still on [Printables](https://www.printables.com/model/1829351-paperwake-an-esp32-powered-e-ink-alarm-clock), under the PaperWake name. PaperWake is MIT licensed, and this repository keeps that license.
 
-- **5.79" E-ink screen**
-- **One rotary encoder** - Turn to move. A short press and a long press do the action on the current screen.
-- **Frontlight** - The first six LEDs of the strip light the panel. Auto fades out after 10 seconds. Manual stays on until the next press.
-- **Weather** - One place, Celsius or Fahrenheit.
-- **On the device** - Language, 12/24-hour time, daylight saving, Wi-Fi, and firmware updates. A phone on the same network can open the update page.
+## What it does
 
-## Hardware
+The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. The frontlight is the first six LEDs of a WS2812 strip. In Auto it fades out after 10 seconds. In Manual it stays until the next press.
 
-- **Display + MCU:** Elecrow CrowPanel ESP32-S3 5.79" e-paper
-- **Input:** EC11 rotary encoder
-- **Light:** WS2812 strip, data on GPIO 14
+Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, daylight saving, and Wi-Fi are stored on the clock. The phone page repeats those settings and adds the update: check GitHub, install the newer release, or send a `.bin` file or an HTTPS link.
 
-The enclosure files are on [Printables](https://www.printables.com/model/1829351-paperwake-an-esp32-powered-e-ink-alarm-clock). That page still uses the old name.
+## Parts
 
-## Building
+An Elecrow CrowPanel ESP32-S3 with the 5.79" e-paper panel, one EC11 encoder, and the LED strip. Data for the strip is GPIO 14. The pins the firmware actually drives are listed in [WIRING.md](WIRING.md).
 
-Requires [PlatformIO](https://platformio.org/).
+## Compiling
+
+[PlatformIO](https://platformio.org/), environment `esp32-s3-devkitc-1`. Wi-Fi can be entered on the clock. A network compiled into the firmware is only the fallback: copy `include/secrets.h.example` to `include/secrets.h` and fill in `WIFI_SSID` and `WIFI_PASSWORD`.
 
 ```bash
-cp include/secrets.h.example include/secrets.h
-# fill in WIFI_SSID and WIFI_PASSWORD in include/secrets.h
-
 pio run -e esp32-s3-devkitc-1 -t upload
 ```
 
-See [WIRING.md](WIRING.md) for the pins this firmware uses.
-
-## Status
-
-Personal project. The clock needs Wi-Fi for the time and the weather. If power drops, the e-ink image stays as it was.
+The panel keeps its last picture if power drops. Time and weather need Wi-Fi.
 
 ## A note on AI
 
