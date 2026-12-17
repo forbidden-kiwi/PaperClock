@@ -563,11 +563,39 @@ void updateUpdateAccessStatus(const char *title, bool hasLine2, const char *stat
   } while (display.nextPage());
 }
 
-void drawRightLine(const char *value, int16_t baseline) {
-  if (!value || !value[0]) return;
-  int16_t width = measureWideText(value, GoogleSansFlex_Regular13pt7b);
-  drawWideText(display, kSettingsRowValueRightX - width, baseline, value,
+constexpr int16_t kReleaseRight = kSettingsRowValueRightX;
+constexpr int16_t kReleaseNoteBaseline = 158;
+
+void drawReleaseNote(const char *status) {
+  if (!status || !status[0]) return;
+  int16_t width = measureWideText(status, GoogleSansFlex_Regular13pt7b);
+  drawWideText(display, kReleaseRight - width, kReleaseNoteBaseline, status,
                GoogleSansFlex_Regular13pt7b, ink());
+}
+
+// Installed version and its build date, in one capsule, with the
+// caption above it. The line under the capsule is the newer release.
+void drawInstalledCapsule(const char *version, const char *built) {
+  char ver[24];
+  snprintf(ver, sizeof(ver), "v%s", version ? version : "");
+  const char *date = built ? built : "";
+  const WideFont &font = GoogleSansFlex_Regular13pt7b;
+  int16_t verW = measureWideText(ver, font);
+  int16_t dateW = measureWideText(date, font);
+  int16_t inner = verW > dateW ? verW : dateW;
+  constexpr int16_t padX = 16;
+  constexpr int16_t top = 74;
+  constexpr int16_t height = 58;
+  int16_t width = inner + padX * 2;
+  int16_t x = kReleaseRight - width;
+  int16_t radius = height / 2;
+  if (radius > width / 2) radius = width / 2;
+  display.drawRoundRect(x, top, width, height, radius, ink());
+  drawWideText(display, kReleaseRight - padX - verW, top + 24, ver, font, ink());
+  drawWideText(display, kReleaseRight - padX - dateW, top + 46, date, font, ink());
+  const char *caption = text(TextId::Installed);
+  int16_t captionW = measureWideText(caption, font);
+  drawWideText(display, kReleaseRight - captionW, top - 10, caption, font, ink());
 }
 
 void drawUpdateRows(const char *rowA, const char *rowB, int selected) {
@@ -594,11 +622,8 @@ void drawUpdateClock(const char *version, const char *built, const char *status,
     if (!partial) {
       drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::UpdateOta),
                    GoogleSansFlex_SemiBold25pt7b, ink());
-      char ver[24];
-      snprintf(ver, sizeof(ver), "v%s", version ? version : "");
-      drawRightLine(ver, 96);
-      drawRightLine(built, 120);
-      drawRightLine(status, 144);
+      drawInstalledCapsule(version, built);
+      drawReleaseNote(status);
       drawWideText(display, kWifiSetupTextX, kWifiSetupExitHintBaselineY, text(TextId::ExitHint),
                    GoogleSansFlex_Regular13pt7b, ink());
     }
@@ -607,17 +632,14 @@ void drawUpdateClock(const char *version, const char *built, const char *status,
 }
 
 void updateUpdateClockStatus(const char *status) {
-  // Right-hand status only. Title, version, date and the two rows stay.
-  constexpr int16_t baseline = 144;
-  constexpr int16_t x = 256;
-  constexpr int16_t y = baseline - 20;
-  constexpr int16_t w = kScreenW - x;
-  constexpr int16_t h = 32;
-  display.setPartialWindow(x, y, w, h);
+  // The line under the capsule only. The installed version stays put.
+  constexpr int16_t x = 430;
+  constexpr int16_t y = kReleaseNoteBaseline - 20;
+  display.setPartialWindow(x, y, kScreenW - x, 32);
   display.firstPage();
   do {
     display.fillScreen(paper());
-    drawRightLine(status, baseline);
+    drawReleaseNote(status);
   } while (display.nextPage());
 }
 

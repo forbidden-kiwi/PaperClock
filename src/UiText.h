@@ -23,6 +23,7 @@ enum class TextId : uint8_t {
   Shift,
   Update, UpdateOta, Install, Reinstall, UpToDate, UpdatePhone,
   NoRelease, NoAsset, NetError, HttpsOnly, Busy, TooBig, WriteFail, WrongFile,
+  Installed, Newer,
   Count
 };
 

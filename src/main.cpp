@@ -225,6 +225,17 @@ void formatUpdateStatus(const OtaSnapshot &shot, char *out, int cap) {
   }
 }
 
+// The line under the installed-version capsule. A newer release is
+// named there; every other result stays a short status.
+void formatClockReleaseLine(const OtaSnapshot &shot, char *out, int cap) {
+  if (shot.phase != OtaPhase::Checking && shot.phase != OtaPhase::Idle && !shot.error[0] &&
+      shot.available) {
+    snprintf(out, cap, "%s: %s", text(TextId::Newer), shot.latest);
+    return;
+  }
+  formatUpdateStatus(shot, out, cap);
+}
+
 void showUpdateClock() {
   updateView = UpdateView::Clock;
   updateIndex = 0;
@@ -279,7 +290,7 @@ void refreshUpdateClockResult() {
   otaCopy(&shot);
   if (shot.phase == OtaPhase::Idle || shot.phase == OtaPhase::Checking || shot.phase == OtaPhase::Downloading) return;
   char status[64];
-  formatUpdateStatus(shot, status, sizeof(status));
+  formatClockReleaseLine(shot, status, sizeof(status));
   updateUpdateClockStatus(status);
   updateResultDrawn = true;
 }
@@ -294,7 +305,7 @@ void moveUpdateSelection(int steps) {
   OtaSnapshot shot;
   otaCopy(&shot);
   char status[64];
-  formatUpdateStatus(shot, status, sizeof(status));
+  formatClockReleaseLine(shot, status, sizeof(status));
   drawUpdateClock(kFirmwareVersion, __DATE__, status, updateIndex, true);
 }
 
@@ -734,7 +745,7 @@ void loop() {
           otaCopy(&shot);
           char status[64];
           if (!shot.error[0]) snprintf(status, sizeof(status), "%s", text(TextId::NoAsset));
-          else formatUpdateStatus(shot, status, sizeof(status));
+          else formatClockReleaseLine(shot, status, sizeof(status));
           updateUpdateClockStatus(status);
         } else {
           updateShownProgress = -1;
