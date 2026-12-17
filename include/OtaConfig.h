@@ -5,5 +5,5 @@
 // identity: the image is accepted only when its project name matches
 // the firmware that is already running.
 constexpr const char *kOtaGithubOwner = "forbidden-kiwi";
-constexpr const char *kOtaGithubRepo = "paperclock";
+constexpr const char *kOtaGithubRepo = "PaperClock";
 constexpr const char *kOtaAssetMarker = "paperclock_ota";
