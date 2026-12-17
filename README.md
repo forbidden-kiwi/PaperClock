@@ -37,6 +37,6 @@ Personal project. The clock needs Wi-Fi for the time and the weather. If power d
 
 ## A note on AI
 
-I used Claude quite extensively while developing the firmware for PaperClock. I designed the architecture, UI and overall functionality myself, but relied on AI for a lot of the actual code generation, debugging and iteration.
+I used Grok quite extensively while developing the firmware for PaperClock, in the Grok Build app (formerly Cursor). I designed the architecture, UI and overall functionality myself, but relied on AI for a lot of the actual code generation, debugging and iteration.
 
 I’m sharing this because I think it’s useful context when looking at the code. I’m not a professional software developer, and AI made it possible for me to build a GUI and firmware that’s way beyond what I could have written from scratch.
