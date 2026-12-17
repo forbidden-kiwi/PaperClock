@@ -564,7 +564,8 @@ void updateUpdateAccessStatus(const char *title, bool hasLine2, const char *stat
 }
 
 constexpr int16_t kReleaseRight = kSettingsRowValueRightX;
-constexpr int16_t kReleaseNoteBaseline = 158;
+// Clear of the capsule, so Warten / Aktuell / the newer release sit lower.
+constexpr int16_t kReleaseNoteBaseline = 176;
 
 void drawReleaseNote(const char *status) {
   if (!status || !status[0]) return;
@@ -584,18 +585,24 @@ void drawInstalledCapsule(const char *version, const char *built) {
   int16_t dateW = measureWideText(date, font);
   int16_t inner = verW > dateW ? verW : dateW;
   constexpr int16_t padX = 16;
-  constexpr int16_t top = 74;
-  constexpr int16_t height = 58;
+  constexpr int16_t stroke = 3;
+  constexpr int16_t top = 72;
+  constexpr int16_t height = 62;
   int16_t width = inner + padX * 2;
   int16_t x = kReleaseRight - width;
   int16_t radius = height / 2;
   if (radius > width / 2) radius = width / 2;
-  display.drawRoundRect(x, top, width, height, radius, ink());
-  drawWideText(display, kReleaseRight - padX - verW, top + 24, ver, font, ink());
-  drawWideText(display, kReleaseRight - padX - dateW, top + 46, date, font, ink());
-  const char *caption = text(TextId::Installed);
+  int16_t innerRadius = radius - stroke;
+  if (innerRadius < 0) innerRadius = 0;
+  display.fillRoundRect(x, top, width, height, radius, ink());
+  display.fillRoundRect(x + stroke, top + stroke, width - 2 * stroke, height - 2 * stroke,
+                         innerRadius, paper());
+  drawWideText(display, kReleaseRight - padX - verW, 98, ver, font, ink());
+  drawWideText(display, kReleaseRight - padX - dateW, 120, date, font, ink());
+  char caption[64];
+  snprintf(caption, sizeof(caption), "%s:", text(TextId::Installed));
   int16_t captionW = measureWideText(caption, font);
-  drawWideText(display, kReleaseRight - captionW, top - 10, caption, font, ink());
+  drawWideText(display, kReleaseRight - captionW, 58, caption, font, ink());
 }
 
 void drawUpdateRows(const char *rowA, const char *rowB, int selected) {
