@@ -8,7 +8,7 @@ PaperClock features:
 
 - Weather for one place, in Celsius or Fahrenheit
 - Twelve languages on the panel and on the phone page
-- An inverted color scheme
+- An optional inverted color scheme
 - 12- or 24-hour time, and daylight saving for Europe, the USA, Australia, New Zealand, or Chile
 - A phone page for the light, the time, the weather, Wi-Fi, and the system settings
 - Joining or resetting Wi-Fi from the clock or from that page
