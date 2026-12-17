@@ -288,7 +288,8 @@ void drawSettingsRow(int index) {
     else if (item.style == ValueStyle::Hour) snprintf(valueBuf, sizeof(valueBuf), value ? "12h" : "24h");
     else if (item.style == ValueStyle::Language) valueText = languageName(value);
     else if (item.style == ValueStyle::Units) snprintf(valueBuf, sizeof(valueBuf), value ? "\xB0" "F" : "\xB0" "C");
-    else snprintf(valueBuf, sizeof(valueBuf), "%d %s", value, item.unit);
+    else if (item.unit[0]) snprintf(valueBuf, sizeof(valueBuf), "%d %s", value, item.unit);
+    else snprintf(valueBuf, sizeof(valueBuf), "%d", value);
   }
 
   int16_t valueWidth = measureWideText(valueText, GoogleSansFlex_Regular13pt7b);

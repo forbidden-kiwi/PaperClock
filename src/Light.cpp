@@ -20,15 +20,9 @@ constexpr unsigned long kFrontlightFadeMs = 400;  // fade in and fade out
 // keeps getting this much extra time so it does not fade under the user.
 constexpr unsigned long kFrontlightGraceMs = 3000;
 
-// WS2812 is RGB only. The old RGBW strip mixed a white diode (200)
-// with red (170) at the 100% endpoint so that 10% reproduced the
-// eye-calibrated white=20/red=17 pair. This mix is that warm white
-// rebuilt from red, green and blue. 10% of it is the settings floor.
-// NEO_GRB is the WS2812 wire order; switch to NEO_RGB if a pure red
-// value lights green.
-constexpr uint8_t kFrontlightMaxRed = 255;
-constexpr uint8_t kFrontlightMaxGreen = 170;
-constexpr uint8_t kFrontlightMaxBlue = 60;
+// WS2812 is RGB only. The stored channels are the color at 100%
+// brightness; the intensity percent scales all three. NEO_GRB is the
+// wire order; switch to NEO_RGB if a pure red value lights green.
 
 // Adafruit NeoPixel on ESP32-S3 (Arduino 3 / IDF 5) uses the current
 // RMT driver. NeoPixelBus's WS2812 method still uses the legacy RMT
@@ -64,9 +58,13 @@ uint8_t scaleChannel(uint8_t maxValue, float fraction) {
 }
 
 RgbColor frontlightColorFor(float fraction) {
-  return RgbColor{scaleChannel(kFrontlightMaxRed, fraction),
-                  scaleChannel(kFrontlightMaxGreen, fraction),
-                  scaleChannel(kFrontlightMaxBlue, fraction)};
+  int red = 0;
+  int green = 0;
+  int blue = 0;
+  getFrontlightRgb(&red, &green, &blue);
+  return RgbColor{scaleChannel((uint8_t)red, fraction),
+                  scaleChannel((uint8_t)green, fraction),
+                  scaleChannel((uint8_t)blue, fraction)};
 }
 
 void setSegment(uint16_t start, uint16_t count, RgbColor color) {
@@ -132,6 +130,9 @@ void updateLight(bool frontlightKeepAlive) {
   if (isEditingFrontlightIntensity()) {
     // Live preview of the value being dialed, independent of the on-timer.
     frontlightColor = frontlightColorFor(getFrontlightIntensityPreviewPercent() / 100.0f);
+  } else if (isEditingFrontlightColor()) {
+    // The channel being dialed, at the saved brightness, even if the light is off.
+    frontlightColor = frontlightColorFor(getFrontlightIntensityPercent() / 100.0f);
   } else {
     frontlightColor = frontlightColorFor(currentLevel() * (getFrontlightIntensityPercent() / 100.0f));
   }

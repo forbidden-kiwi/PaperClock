@@ -51,6 +51,10 @@ bool getInvertColors();
 
 bool isEditingFrontlightIntensity();
 int getFrontlightIntensityPreviewPercent();
+// Saved color at full brightness. While a channel is being edited, that
+// channel is the draft instead of the stored value.
+void getFrontlightRgb(int *red, int *green, int *blue);
+bool isEditingFrontlightColor();
 
 // Values the phone page can read and write. `writeClockPrefs` clamps
 // and stores them. It sets `redraw` when language or invert changed,
@@ -58,6 +62,9 @@ int getFrontlightIntensityPreviewPercent();
 struct ClockPrefs {
   int frontlight;
   int frontMode;
+  int frontR;
+  int frontG;
+  int frontB;
   int timezone;
   int dst;
   int hour12;

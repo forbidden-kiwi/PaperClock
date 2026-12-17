@@ -54,6 +54,7 @@ constexpr const char *kWebPortalHead =
     "background:#0f1721;color:var(--text);font:inherit}"
     "input:focus,select:focus{border-color:#4d86c7;box-shadow:0 0 0 3px rgba(77,134,199,.18);outline:none}"
     "input[type=range]{padding:8px 0;accent-color:#f0a64b;background:transparent;border:none}"
+    "input[type=color]{height:48px;padding:6px;cursor:pointer}"
     "input[type=file]{padding:10px 0;background:transparent;border:none}"
     "button,input[type=submit]{border:none;border-radius:999px;padding:13px 18px;font:inherit;font-weight:700;"
     "cursor:pointer;background:linear-gradient(135deg,#f0a64b,#ffd07a);color:#1b1203}"

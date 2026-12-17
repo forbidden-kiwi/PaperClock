@@ -764,10 +764,16 @@ void loop() {
     if (isSettingsEditing()) {
       int index = getSettingsSelectedIndex();
       // Clockwise is upSteps. Values step down in that direction, except
-      // a percentage and the time zone, which grow as the knob turns clockwise.
+      // a percentage, a color channel, and the time zone, which grow clockwise.
       int delta = upSteps ? -upSteps : downSteps;
       ValueStyle style = getSettingsItem(index).style;
       if (delta != 0 && (style == ValueStyle::Number || style == ValueStyle::Utc)) delta = -delta;
+      // A color channel is 0..255. A slow click steps by 1. A fast turn
+      // jumps by 15 so the range is usable, and still lands on any value.
+      if (delta != 0 && rotateStepWasFast()) {
+        const SettingItem &item = getSettingsItem(index);
+        if (item.maxValue - item.minValue >= 255) delta *= 15;
+      }
       if (delta != 0) {
         settingsAdjustDraft(delta);
         updateSettingsRowPartial(index);

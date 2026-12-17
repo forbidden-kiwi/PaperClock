@@ -65,6 +65,10 @@ function fill(s){
   $('front').value=s.front;
   $('frontOut').textContent=s.front+'%';
   $('mode').value=String(s.frontMode);
+  if(s.r!=null && document.activeElement!==$('color')){
+    var hex=function(n){var h=(Number(n)&255).toString(16);return h.length<2?'0'+h:h;};
+    $('color').value='#'+hex(s.r)+hex(s.g)+hex(s.b);
+  }
   $('tz').value=String(s.tz);
   $('dst').value=String(s.dst);
   $('hour').value=String(s.hour12);
@@ -105,6 +109,13 @@ function pollWifi(){
 $('front').oninput=function(){$('frontOut').textContent=this.value+'%';};
 $('front').onchange=function(){save({front:+this.value});};
 $('mode').onchange=function(){save({frontMode:+this.value});};
+var colorTimer;
+$('color').oninput=function(){
+  var h=this.value;
+  var obj={r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)};
+  clearTimeout(colorTimer);
+  colorTimer=setTimeout(function(){save(obj);},150);
+};
 $('tz').onchange=function(){save({tz:+this.value});};
 $('dst').onchange=function(){save({dst:+this.value});};
 $('hour').onchange=function(){save({hour12:+this.value});};
@@ -342,6 +353,12 @@ String settingsJson() {
   json += String(prefs.frontlight);
   json += ",\"frontMode\":";
   json += String(prefs.frontMode);
+  json += ",\"r\":";
+  json += String(prefs.frontR);
+  json += ",\"g\":";
+  json += String(prefs.frontG);
+  json += ",\"b\":";
+  json += String(prefs.frontB);
   json += ",\"tz\":";
   json += String(prefs.timezone);
   json += ",\"dst\":";
@@ -482,6 +499,13 @@ void sendPage() {
   html += labelText(TextId::Frontlight);
   html += "</label><span id='frontOut'></span></div>";
   html += "<input id='front' type='range' min='10' max='100' step='10'>";
+  html += "<label for='color'>";
+  html += labelText(TextId::Red);
+  html += " / ";
+  html += labelText(TextId::Green);
+  html += " / ";
+  html += labelText(TextId::Blue);
+  html += "</label><input id='color' type='color' value='#ffaa3c'>";
   html += "<label for='mode'>";
   html += labelText(TextId::FrontMode);
   html += "</label><select id='mode'><option value='0'>";
@@ -576,6 +600,9 @@ void handleSettingsPost() {
   int number = 0;
   if (jsonNumber(body, "front", &number)) prefs.frontlight = number;
   if (jsonNumber(body, "frontMode", &number)) prefs.frontMode = number;
+  if (jsonNumber(body, "r", &number)) prefs.frontR = number;
+  if (jsonNumber(body, "g", &number)) prefs.frontG = number;
+  if (jsonNumber(body, "b", &number)) prefs.frontB = number;
   if (jsonNumber(body, "tz", &number)) prefs.timezone = number;
   if (jsonNumber(body, "dst", &number)) prefs.dst = number;
   if (jsonNumber(body, "hour12", &number)) prefs.hour12 = number;

@@ -25,6 +25,7 @@ enum class TextId : uint8_t {
   NoRelease, NoAsset, NetError, HttpsOnly, Busy, TooBig, WriteFail, WrongFile,
   Installed, Newer,
   ScanCode,
+  Red, Green, Blue,
   Count
 };
 
