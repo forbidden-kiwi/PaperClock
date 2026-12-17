@@ -16,7 +16,7 @@ PaperClock features:
 - Wi-Fi setup on the phone or on the clock
 - A phone page for the light, the time, the weather, Wi-Fi, and the system settings, with a color picker for the frontlight
 - Updates from the latest GitHub release, from a `.bin` file, or from an HTTPS link, with the progress drawn on the panel
-- Factory settings, which clear everything stored on the clock and restart it
+- Factory reset settings, which clear everything stored on the clock and restart it
 
 ## What it does
 
