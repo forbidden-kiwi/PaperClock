@@ -52,6 +52,13 @@ function applyOta(j){
   $('rel').textContent=rel;
   var pill=$('pill-update');
   if(pill) pill.textContent=rel;
+  var go=$('install');
+  if(go){
+    go.classList.toggle('secondary', !j.available);
+    go.disabled=busy;
+  }
+  var again=$('again');
+  if(again) again.disabled=busy;
 }
 function fill(s){
   if(!s||s.front==null) return;
@@ -180,8 +187,9 @@ function rawUrl(u){
   if(b<0) return u;
   return 'https://raw.githubusercontent.com/'+u.slice(p.length,b)+'/'+u.slice(b+6);
 }
-$('check').onclick=function(){postOta('/api/ota/check');};
-$('install').onclick=function(){postOta('/api/ota/install');};
+$('install').onclick=function(){
+  postOta(this.classList.contains('secondary')?'/api/ota/check':'/api/ota/install');
+};
 $('again').onclick=function(){postOta('/api/ota/install?force=1');};
 $('fromurl').onclick=function(){
   var u=rawUrl($('url').value.trim());
@@ -532,16 +540,15 @@ void sendPage() {
   html += "</select></div></details>";
 
   html += sectionOpen(TextId::Update, TextId::UpdateOta, "pill-update", true);
-  html += "<div class='row'><button type='button' id='check'>";
+  html += "<div class='row'><button type='button' class='secondary' id='install'>";
   html += labelText(TextId::Update);
-  html += "</button><button type='button' id='install'>";
-  html += labelText(TextId::Install);
   html += "</button><button type='button' class='secondary' id='again'>";
   html += labelText(TextId::Reinstall);
-  html += "</button></div><input id='file' type='file' accept='.bin'>";
-  html += "<div class='row'><button type='button' id='upload'>Upload</button></div>";
-  html += "<label for='url'>HTTPS</label><input id='url' type='url' placeholder='https://' autocomplete='off'>";
-  html += "<div class='row'><button type='button' id='fromurl'>URL</button></div></div></details>";
+  html += "</button></div><div class='tray'><div class='tray-part'><input id='file' type='file' accept='.bin'>";
+  html += "<div class='row'><button type='button' id='upload'>Upload</button></div></div>";
+  html += "<div class='tray-part'><label for='url'>Link</label>";
+  html += "<input id='url' type='url' placeholder='https://' autocomplete='off'>";
+  html += "<div class='row'><button type='button' id='fromurl'>URL</button></div></div></div></div></details>";
 
   html += "<script>var T=";
   html += translationObject();
