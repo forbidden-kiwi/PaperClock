@@ -51,8 +51,12 @@ bool getInvertColors();
 
 bool isEditingFrontlightIntensity();
 int getFrontlightIntensityPreviewPercent();
-// Saved color at full brightness. While a channel is being edited, that
+// Saved color at full brightness. While a channel is being dialed, that
 // channel is the draft instead of the stored value.
+int getFrontlightChannel(int channel);
+void setFrontlightChannel(int channel, int value);
+void previewFrontlightChannel(int channel, int value);
+void clearFrontlightChannelPreview();
 void getFrontlightRgb(int *red, int *green, int *blue);
 bool isEditingFrontlightColor();
 

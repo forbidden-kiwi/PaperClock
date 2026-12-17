@@ -13,6 +13,9 @@ int frontlightIntensityPercent = 10;
 int frontR = 255;
 int frontG = 170;
 int frontB = 60;
+// While a color pill is being dialed, that channel shows the draft.
+int frontPreviewChannel = -1;
+int frontPreviewValue = 0;
 int utcOffsetHours = 1;
 int dstRule = 1; // Europe. 0 is a fixed offset all year.
 int hour12 = 0;
@@ -25,9 +28,7 @@ int invertColors = 0;
 const SettingItem kItems[] = {
     {TextId::Frontlight, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::Number, 10, 100, 10, "%"},
     {TextId::FrontMode, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::AutoManual, 0, 1, 1, ""},
-    {TextId::Red, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::Number, 0, 255, 1, ""},
-    {TextId::Green, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::Number, 0, 255, 1, ""},
-    {TextId::Blue, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::Number, 0, 255, 1, ""},
+    {TextId::Color, SettingCategory::Light, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
     {TextId::Timezone, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Utc, -12, 14, 1, ""},
     {TextId::Dst, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Dst, 0, 5, 1, ""},
     {TextId::Clock, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Hour, 0, 1, 1, ""},
@@ -51,16 +52,13 @@ int *valueForIndex(int index) {
   switch (index) {
     case 0: return &frontlightIntensityPercent;
     case 1: return &frontlightManualMode;
-    case 2: return &frontR;
-    case 3: return &frontG;
-    case 4: return &frontB;
-    case 5: return &utcOffsetHours;
-    case 6: return &dstRule;
-    case 7: return &hour12;
-    case 8: return &weatherOn;
-    case 12: return &language;
-    case 13: return &useFahrenheit;
-    case 14: return &invertColors;
+    case 3: return &utcOffsetHours;
+    case 4: return &dstRule;
+    case 5: return &hour12;
+    case 6: return &weatherOn;
+    case 10: return &language;
+    case 11: return &useFahrenheit;
+    case 12: return &invertColors;
     default: return nullptr;
   }
 }
@@ -125,7 +123,7 @@ void settingsBeginEdit() {
 void settingsAdjustDraft(int deltaSteps) {
   if (!editing) return;
   const SettingItem &item = kItems[selectedIndex];
-  // A percentage, a color channel, and the time zone stop at their ends. Other values wrap.
+  // A percentage and the time zone stop at their ends. Other values wrap.
   if (item.style == ValueStyle::Number || item.style == ValueStyle::Utc) {
     int next = draftValue + deltaSteps * item.step;
     if (next < item.minValue) next = item.minValue;
@@ -174,22 +172,50 @@ bool isEditingFrontlightIntensity() {
 }
 int getFrontlightIntensityPreviewPercent() { return draftValue; }
 
+int clampChannel(int value) {
+  if (value < 0) return 0;
+  if (value > 255) return 255;
+  return value;
+}
+
+int getFrontlightChannel(int channel) {
+  if (channel == 0) return frontR;
+  if (channel == 1) return frontG;
+  if (channel == 2) return frontB;
+  return 0;
+}
+
+void setFrontlightChannel(int channel, int value) {
+  value = clampChannel(value);
+  if (channel == 0) frontR = value;
+  else if (channel == 1) frontG = value;
+  else if (channel == 2) frontB = value;
+  else return;
+  frontPreviewChannel = -1;
+  persist();
+}
+
+void previewFrontlightChannel(int channel, int value) {
+  if (channel < 0 || channel > 2) {
+    frontPreviewChannel = -1;
+    return;
+  }
+  frontPreviewChannel = channel;
+  frontPreviewValue = clampChannel(value);
+}
+
+void clearFrontlightChannelPreview() { frontPreviewChannel = -1; }
+
 void getFrontlightRgb(int *red, int *green, int *blue) {
   *red = frontR;
   *green = frontG;
   *blue = frontB;
-  if (!editing) return;
-  int *slot = valueForIndex(selectedIndex);
-  if (slot == &frontR) *red = draftValue;
-  else if (slot == &frontG) *green = draftValue;
-  else if (slot == &frontB) *blue = draftValue;
+  if (frontPreviewChannel == 0) *red = frontPreviewValue;
+  else if (frontPreviewChannel == 1) *green = frontPreviewValue;
+  else if (frontPreviewChannel == 2) *blue = frontPreviewValue;
 }
 
-bool isEditingFrontlightColor() {
-  if (!editing) return false;
-  int *slot = valueForIndex(selectedIndex);
-  return slot == &frontR || slot == &frontG || slot == &frontB;
-}
+bool isEditingFrontlightColor() { return frontPreviewChannel >= 0; }
 
 void readClockPrefs(ClockPrefs &out) {
   out.frontlight = frontlightIntensityPercent;

@@ -791,6 +791,64 @@ void drawChoiceScreen(const char *title, const char *rowA, const char *rowB, int
   } while (display.nextPage());
 }
 
+void drawColorScreen(int selected, bool editing, int red, int green, int blue, bool partial) {
+  // Name over the number, one pill per channel, all on the same line.
+  // The pill is sized for the longest name so dialing 9 to 255 does not
+  // resize it. A double outline is the cursor. Filling it means the
+  // knob is changing that channel.
+  const TextId names[] = {TextId::Red, TextId::Green, TextId::Blue};
+  const int values[] = {red, green, blue};
+  const WideFont &font = GoogleSansFlex_Regular13pt7b;
+  char name[3][24];
+  int16_t pillW = measureWideText("255", font);
+  for (int i = 0; i < 3; i++) {
+    strncpy(name[i], text(names[i]), sizeof(name[i]) - 1);
+    name[i][sizeof(name[i]) - 1] = '\0';
+    int16_t width = measureWideText(name[i], font);
+    if (width > pillW) pillW = width;
+  }
+  pillW += 36;
+  constexpr int16_t gap = 20;
+  constexpr int16_t pillH = 58;
+  constexpr int16_t radius = 14;
+  constexpr int16_t pillY = 126;
+  constexpr int16_t nameBaseline = 148;
+  constexpr int16_t numberBaseline = 172;
+  int16_t total = 3 * pillW + 2 * gap;
+  int16_t x0 = (kScreenW - total) / 2;
+  if (x0 < 8) x0 = 8;
+
+  if (partial) display.setPartialWindow(0, pillY - 4, kScreenW, pillH + 8);
+  else display.setFullWindow();
+  display.firstPage();
+  do {
+    display.fillScreen(paper());
+    if (!partial) {
+      drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::Color),
+                   GoogleSansFlex_SemiBold25pt7b, ink());
+      drawHoldHint();
+    }
+    for (int i = 0; i < 3; i++) {
+      int16_t x = x0 + i * (pillW + gap);
+      bool active = i == selected;
+      bool filled = active && editing;
+      uint16_t fg = filled ? paper() : ink();
+      if (filled) {
+        display.fillRoundRect(x, pillY, pillW, pillH, radius, ink());
+      } else {
+        display.drawRoundRect(x, pillY, pillW, pillH, radius, ink());
+        if (active) display.drawRoundRect(x + 1, pillY + 1, pillW - 2, pillH - 2, radius - 1, ink());
+      }
+      int16_t nameW = measureWideText(name[i], font);
+      drawWideText(display, x + (pillW - nameW) / 2, nameBaseline, name[i], font, fg);
+      char number[8];
+      snprintf(number, sizeof(number), "%d", values[i]);
+      int16_t numberW = measureWideText(number, font);
+      drawWideText(display, x + (pillW - numberW) / 2, numberBaseline, number, font, fg);
+    }
+  } while (display.nextPage());
+}
+
 void drawSsidScreen(const char *ssid, const char *counter, bool partial) {
   if (partial) display.setPartialWindow(0, kSettingsFirstRowBoxTopY - 3, kScreenW, 2 * kSettingsRowPitch + 4);
   else display.setFullWindow();

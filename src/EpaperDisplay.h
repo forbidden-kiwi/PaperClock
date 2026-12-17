@@ -81,6 +81,11 @@ void drawUpdateProgress(int percent, bool full);
 // refresh the title.
 void drawChoiceScreen(const char *title, const char *rowA, const char *rowB, int selected, bool partial = false);
 
+// Color submenu. Three pills on one line: name above the 0..255 value.
+// `selected` is the pill the knob is on. `editing` fills that pill.
+// `partial` redraws only the pills, leaving the title and the hold hint.
+void drawColorScreen(int selected, bool editing, int red, int green, int blue, bool partial = false);
+
 // One network name, with a "3/12" counter. `partial` redraws only those
 // two lines.
 void drawSsidScreen(const char *ssid, const char *counter, bool partial = false);

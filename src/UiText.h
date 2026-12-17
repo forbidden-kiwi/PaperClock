@@ -26,6 +26,7 @@ enum class TextId : uint8_t {
   Installed, Newer,
   ScanCode,
   Red, Green, Blue,
+  Color,
   Count
 };
 

@@ -24,7 +24,7 @@ constexpr int kMaxSsids = 20;
 constexpr int kMaxPassword = 64;
 constexpr int kMaxCity = 32;
 
-enum class Mode { CLOCK, SETTINGS, WIFI_SETUP, ENTRY, UPDATE };
+enum class Mode { CLOCK, SETTINGS, COLOR, WIFI_SETUP, ENTRY, UPDATE };
 enum class UpdateView { Portal, Clock };
 enum class InputKind { Language, SetupChoice, SsidList, Password, City, PlaceList, ResetConfirm };
 
@@ -84,6 +84,30 @@ void showClock(const struct tm &now) {
   mode = Mode::CLOCK;
   drawFullClockFace(now);
   rememberFace(now);
+}
+
+int colorIndex = 0;
+bool colorEditing = false;
+int colorDraft = 0;
+
+void showColorScreen(bool partial) {
+  int red = getFrontlightChannel(0);
+  int green = getFrontlightChannel(1);
+  int blue = getFrontlightChannel(2);
+  if (colorEditing) {
+    if (colorIndex == 0) red = colorDraft;
+    else if (colorIndex == 1) green = colorDraft;
+    else blue = colorDraft;
+  }
+  drawColorScreen(colorIndex, colorEditing, red, green, blue, partial);
+}
+
+void openColorScreen() {
+  mode = Mode::COLOR;
+  colorIndex = 0;
+  colorEditing = false;
+  clearFrontlightChannelPreview();
+  showColorScreen(false);
 }
 
 void showSettings() {
@@ -760,20 +784,58 @@ void loop() {
     return;
   }
 
+  if (mode == Mode::COLOR) {
+    if (colorEditing) {
+      // Clockwise raises the channel. A slow click steps by 1, a fast
+      // turn jumps by 15, and the value stops at 0 and 255.
+      int delta = upSteps ? -upSteps : downSteps;
+      if (delta != 0) delta = -delta;
+      if (delta != 0 && rotateStepWasFast()) delta *= 15;
+      if (delta != 0) {
+        colorDraft += delta;
+        if (colorDraft < 0) colorDraft = 0;
+        if (colorDraft > 255) colorDraft = 255;
+        previewFrontlightChannel(colorIndex, colorDraft);
+        showColorScreen(true);
+      } else if (confShort) {
+        setFrontlightChannel(colorIndex, colorDraft);
+        colorEditing = false;
+        showColorScreen(true);
+      } else if (confLong) {
+        clearFrontlightChannelPreview();
+        colorEditing = false;
+        showColorScreen(true);
+      }
+    } else if (upSteps || downSteps) {
+      int next = colorIndex + (upSteps ? upSteps : -downSteps);
+      if (next < 0) next = 0;
+      if (next > 2) next = 2;
+      if (next != colorIndex) {
+        colorIndex = next;
+        showColorScreen(true);
+      }
+    } else if (confShort) {
+      colorDraft = getFrontlightChannel(colorIndex);
+      colorEditing = true;
+      previewFrontlightChannel(colorIndex, colorDraft);
+      showColorScreen(true);
+    } else if (confLong) {
+      clearFrontlightChannelPreview();
+      showSettings();
+    }
+    updateLight(true);
+    delay(10);
+    return;
+  }
+
   if (mode == Mode::SETTINGS) {
     if (isSettingsEditing()) {
       int index = getSettingsSelectedIndex();
       // Clockwise is upSteps. Values step down in that direction, except
-      // a percentage, a color channel, and the time zone, which grow clockwise.
+      // a percentage and the time zone, which grow as the knob turns clockwise.
       int delta = upSteps ? -upSteps : downSteps;
       ValueStyle style = getSettingsItem(index).style;
       if (delta != 0 && (style == ValueStyle::Number || style == ValueStyle::Utc)) delta = -delta;
-      // A color channel is 0..255. A slow click steps by 1. A fast turn
-      // jumps by 15 so the range is usable, and still lands on any value.
-      if (delta != 0 && rotateStepWasFast()) {
-        const SettingItem &item = getSettingsItem(index);
-        if (item.maxValue - item.minValue >= 255) delta *= 15;
-      }
       if (delta != 0) {
         settingsAdjustDraft(delta);
         updateSettingsRowPartial(index);
@@ -809,6 +871,8 @@ void loop() {
           startEntry(true, toDisplay(weatherCityUtf8().c_str()));
           armCitySearch();
           openInput(InputKind::City, true);
+        } else if (item.label == TextId::Color) {
+          openColorScreen();
         } else if (item.label == TextId::Setup) {
           openInput(InputKind::SetupChoice, true);
         } else if (item.label == TextId::Reset) {
