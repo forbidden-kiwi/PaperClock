@@ -378,6 +378,28 @@ void updateSettingsRowPartial(int index) {
   } while (display.nextPage());
 }
 
+// Version-3 code, grown to the largest module that still fits the
+// panel height. The quiet zone then runs to the top and bottom edges,
+// so inverted paper does not show as a band above or below it.
+struct QrPlacement {
+  int16_t originX;
+  int16_t originY;
+  int16_t scale;
+  int16_t rendered;
+  int16_t margin;
+};
+
+QrPlacement qrPlacement() {
+  constexpr int16_t modules = 4 * 3 + 17;
+  QrPlacement box;
+  box.margin = 15;
+  box.scale = kScreenH / modules;
+  box.rendered = modules * box.scale;
+  box.originX = kScreenW - box.margin - box.rendered;
+  box.originY = (kScreenH - box.rendered) / 2;
+  return box;
+}
+
 static void paintQr(const char *payload) {
   if (!payload || !payload[0]) return;
   uint8_t qrcodeData[128];
@@ -389,23 +411,14 @@ static void paintQr(const char *payload) {
   }
   // Modules stay black on a white quiet zone, so the code still scans
   // when the rest of the panel is inverted.
-  constexpr int16_t margin = kWifiSetupTitleBaselineY - 36;
-  constexpr int16_t modules = 4 * 3 + 17;
-  constexpr int16_t area = kScreenH - 2 * margin;
-  constexpr int16_t scale = area / modules;
-  constexpr int16_t rendered = modules * scale;
-  constexpr int16_t originX = kScreenW - margin - rendered;
-  constexpr int16_t originY = margin + (area - rendered) / 2;
+  const QrPlacement box = qrPlacement();
+  const int16_t originX = box.originX;
+  const int16_t originY = box.originY;
+  const int16_t scale = box.scale;
   if (getInvertColors()) {
-    int16_t x0 = originX - margin;
-    int16_t y0 = originY - margin;
-    int16_t x1 = originX + rendered + margin;
-    int16_t y1 = originY + rendered + margin;
+    int16_t x0 = originX - box.margin;
     if (x0 < 0) x0 = 0;
-    if (y0 < 0) y0 = 0;
-    if (x1 > kScreenW) x1 = kScreenW;
-    if (y1 > kScreenH) y1 = kScreenH;
-    display.fillRect(x0, y0, x1 - x0, y1 - y0, GxEPD_WHITE);
+    display.fillRect(x0, 0, kScreenW - x0, kScreenH, GxEPD_WHITE);
   }
   for (uint8_t y = 0; y < qrcode.size; y++) {
     for (uint8_t x = 0; x < qrcode.size; x++) {
@@ -467,14 +480,7 @@ void drawWifiSetupScreen() {
 }
 
 // QR sits on the right, same box paintQr() uses. Titles stop short of it.
-int16_t updateQrLeft() {
-  constexpr int16_t margin = kWifiSetupTitleBaselineY - 36;
-  constexpr int16_t modules = 4 * 3 + 17;
-  constexpr int16_t area = kScreenH - 2 * margin;
-  constexpr int16_t scale = area / modules;
-  constexpr int16_t rendered = modules * scale;
-  return kScreenW - margin - rendered;
-}
+int16_t updateQrLeft() { return qrPlacement().originX; }
 
 // Draws a long title as two lines when one line would run into the QR.
 // Returns the baseline where the next text line can start.
