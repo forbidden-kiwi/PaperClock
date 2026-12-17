@@ -460,6 +460,11 @@ constexpr int16_t kWifiSetupQrY = kWifiSetupQrMargin + (kWifiSetupQrAreaSize - k
 // Bottom-aligned with the QR code, same reasoning as kUploadExitHintBaselineY above.
 constexpr int16_t kWifiSetupExitHintBaselineY = kWifiSetupQrY + kWifiSetupQrRenderedSize - 5; // nudged up 5px per live feedback
 
+void drawHoldHint() {
+  drawWideText(display, kWifiSetupTextX, kWifiSetupExitHintBaselineY, text(TextId::ExitHint),
+               GoogleSansFlex_Regular13pt7b, ink());
+}
+
 void drawWifiSetupStatusArea() {
     drawWideText(display, kWifiSetupTextX, kWifiSetupStatusBaselineY, toDisplay(getWifiSetupStatusLine().c_str()),
                GoogleSansFlex_Regular13pt7b, ink());
@@ -777,6 +782,9 @@ void drawChoiceScreen(const char *title, const char *rowA, const char *rowB, int
     display.fillScreen(paper());
     if (!partial) {
       drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, title, GoogleSansFlex_SemiBold25pt7b, ink());
+      // The connecting splash has no rows and no way back. A real choice
+      // leaves on a long press, same hint as the other setup screens.
+      if ((rowA && rowA[0]) || (rowB && rowB[0])) drawHoldHint();
     }
     drawChoiceRows(rowA, rowB, selected);
   } while (display.nextPage());
