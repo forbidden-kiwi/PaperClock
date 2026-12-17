@@ -191,13 +191,18 @@ $('install').onclick=function(){
   postOta(this.classList.contains('secondary')?'/api/ota/check':'/api/ota/install');
 };
 $('again').onclick=function(){postOta('/api/ota/install?force=1');};
+function arm(btn,on){btn.classList.toggle('secondary',!on);}
+$('file').onchange=function(){arm($('upload'),this.files&&this.files.length>0);};
+$('url').oninput=function(){arm($('fromurl'),this.value.trim().length>0);};
 $('fromurl').onclick=function(){
+  if(this.classList.contains('secondary')) return;
   var u=rawUrl($('url').value.trim());
   if(u.indexOf('https://')!==0){$('rel').textContent=T.err.https||'https';return;}
   fetch('/api/ota/url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u})})
     .then(function(r){return r.json();}).then(applyOta);
 };
 $('upload').onclick=function(){
+  if(this.classList.contains('secondary')) return;
   var f=$('file').files[0];
   if(!f) return;
   var x=new XMLHttpRequest();
@@ -545,10 +550,14 @@ void sendPage() {
   html += "</button><button type='button' class='secondary' id='again'>";
   html += labelText(TextId::Reinstall);
   html += "</button></div><div class='tray'><div class='tray-part'><input id='file' type='file' accept='.bin'>";
-  html += "<div class='row'><button type='button' id='upload'>Upload</button></div></div>";
+  html += "<div class='row'><button type='button' class='secondary' id='upload'>";
+  html += labelText(TextId::Update);
+  html += "</button></div></div>";
   html += "<div class='tray-part'><label for='url'>Link</label>";
   html += "<input id='url' type='url' placeholder='https://' autocomplete='off'>";
-  html += "<div class='row'><button type='button' id='fromurl'>URL</button></div></div></div></div></details>";
+  html += "<div class='row'><button type='button' class='secondary' id='fromurl'>";
+  html += labelText(TextId::Update);
+  html += "</button></div></div></div></div></details>";
 
   html += "<script>var T=";
   html += translationObject();
