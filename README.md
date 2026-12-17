@@ -4,6 +4,16 @@ PaperClock is a desk clock. A 5.79" e-paper panel shows the time, the date, and 
 
 This code is an adaptation and further development of [PaperWake](https://github.com/bricoleering/paperwake) by Bricoleering. PaperWake is the base: an alarm clock with wake-up sounds and a wake-up light, written for the same CrowPanel. PaperClock keeps that panel, the encoder, and the frontlight, and carries the firmware on as a clock. The enclosure files are still on [Printables](https://www.printables.com/model/1829351-paperwake-an-esp32-powered-e-ink-alarm-clock), under the PaperWake name. PaperWake is MIT licensed, and this repository keeps that license.
 
+PaperWake does not have these:
+
+- Weather for one place, in Celsius or Fahrenheit
+- Twelve languages on the panel and on the phone page
+- An inverted panel
+- 12- or 24-hour time, and daylight saving for Europe, the USA, Australia, New Zealand, or Chile
+- A phone page for the light, the time, the weather, Wi-Fi, and the system settings
+- Joining or resetting Wi-Fi from the clock or from that page
+- Updates from the latest GitHub release, from a `.bin` file, or from an HTTPS link, with the progress drawn on the panel
+
 ## What it does
 
 The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. The frontlight is the first six LEDs of a WS2812 strip. In Auto it fades out after 10 seconds. In Manual it stays until the next press.
