@@ -1,5 +1,6 @@
 #include "SettingsMenu.h"
 
+#include <Arduino.h>
 #include <Preferences.h>
 
 #include "NvsStore.h"
@@ -39,6 +40,7 @@ const SettingItem kItems[] = {
     {TextId::Language, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::Language, 0, 11, 1, ""},
     {TextId::Units, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::Units, 0, 1, 1, ""},
     {TextId::Invert, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::OnOff, 0, 1, 1, ""},
+    {TextId::Factory, SettingCategory::System, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
     {TextId::UpdatePhone, SettingCategory::Update, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
     {TextId::UpdateOta, SettingCategory::Update, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
 };
@@ -205,6 +207,18 @@ void previewFrontlightChannel(int channel, int value) {
 }
 
 void clearFrontlightChannelPreview() { frontPreviewChannel = -1; }
+
+void factoryReset() {
+  // `migrated` stays, so the next boot does not copy the old namespace back.
+  prefs.clear();
+  prefs.putUChar("migrated", 1);
+  Preferences old;
+  if (old.begin("paperwake", false)) {
+    old.clear();
+    old.end();
+  }
+  ESP.restart();
+}
 
 void getFrontlightRgb(int *red, int *green, int *blue) {
   *red = frontR;

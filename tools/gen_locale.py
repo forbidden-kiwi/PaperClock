@@ -8,84 +8,84 @@ ROWS = [
      "On", "Off", "Auto", "Manual", "City", "Setup", "Reset", "Language", "Units", "Invert colors",
      "Via smartphone", "On this clock", "Yes", "No", "Delete", "Done",
      "Network", "Password", "Place", "Waiting", "Connected", "Failed", "Connecting",
-     "No networks", "Press and hold to go back", "Shift", "Update", "Update (OTA)", "Install", "Reinstall", "Up to date", "Update via phone", "No release", "No file", "Network", "HTTPS only", "Busy", "Too large", "Write failed", "Wrong file", "Currently installed", "new", "Scan the code", "Red", "Green", "Blue", "Color"],
+     "No networks", "Press and hold to go back", "Shift", "Update", "Update (OTA)", "Install", "Reinstall", "Up to date", "Update via phone", "No release", "No file", "Network", "HTTPS only", "Busy", "Too large", "Write failed", "Wrong file", "Currently installed", "new", "Scan the code", "Red", "Green", "Blue", "Color", "Factory reset"],
     # DE
     ["Einstellungen", "Licht", "Zeit", "Wetter", "WLAN", "System",
      "Nachtlicht", "Frontlicht", "Lichtmodus", "Zeitzone", "Sommerzeit Regel", "12/24",
      "An", "Aus", "Auto", "Manuell", "Ort", "Einrichten", "Reset", "Sprache", "Einheit", "Farben invertieren",
      "Über Smartphone", "Über diese Uhr", "Ja", "Nein", "Löschen", "Fertig",
      "Netzwerk", "Passwort", "Ort", "Warten", "Verbunden", "Fehlgeschlagen", "Verbinde",
-     "Kein Netz", "Gedrückt halten führt zurück", "Groß", "Update", "Update (OTA)", "Installieren", "Neu installieren", "Aktuell", "Update über Smartphone", "Keine Veröffentlichung", "Keine Datei", "Netzwerk", "Nur HTTPS", "Belegt", "Zu groß", "Schreibfehler", "Falsche Datei", "Aktuell installiert", "neu", "Code scannen", "Rot", "Grün", "Blau", "Farbe"],
+     "Kein Netz", "Gedrückt halten führt zurück", "Groß", "Update", "Update (OTA)", "Installieren", "Neu installieren", "Aktuell", "Update über Smartphone", "Keine Veröffentlichung", "Keine Datei", "Netzwerk", "Nur HTTPS", "Belegt", "Zu groß", "Schreibfehler", "Falsche Datei", "Aktuell installiert", "neu", "Code scannen", "Rot", "Grün", "Blau", "Farbe", "Werkseinstellungen"],
     # FR
     ["Réglages", "Lumière", "Heure", "Météo", "WiFi", "Système",
      "Veilleuse", "Éclairage", "Mode lumière", "Fuseau", "Règle d'été", "12/24",
      "Marche", "Arrêt", "Auto", "Manuel", "Ville", "Régler", "Reset", "Langue", "Unités", "Inverser les couleurs",
      "Par smartphone", "Sur cette horloge", "Oui", "Non", "Effacer", "OK",
      "Réseau", "Mot de passe", "Lieu", "Attente", "Connecté", "Échec", "Connexion",
-     "Aucun réseau", "Maintenir pour revenir", "Maj", "Mise à jour", "Mise à jour (OTA)", "Installer", "Réinstaller", "À jour", "Mise à jour par téléphone", "Aucune version", "Aucun fichier", "Réseau", "HTTPS seulement", "Occupé", "Trop gros", "Écriture", "Mauvais fichier", "Version installée", "nouveau", "Scannez le code", "Rouge", "Vert", "Bleu", "Couleur"],
+     "Aucun réseau", "Maintenir pour revenir", "Maj", "Mise à jour", "Mise à jour (OTA)", "Installer", "Réinstaller", "À jour", "Mise à jour par téléphone", "Aucune version", "Aucun fichier", "Réseau", "HTTPS seulement", "Occupé", "Trop gros", "Écriture", "Mauvais fichier", "Version installée", "nouveau", "Scannez le code", "Rouge", "Vert", "Bleu", "Couleur", "Réglages d'usine"],
     # ES
     ["Ajustes", "Luz", "Hora", "Tiempo", "WiFi", "Sistema",
      "Luz noche", "Frontal", "Modo luz", "Zona", "Regla de verano", "12/24",
      "Activo", "Apagado", "Auto", "Manual", "Ciudad", "Ajuste", "Reset", "Idioma", "Unidades", "Invertir colores",
      "Por smartphone", "En este reloj", "Sí", "No", "Borrar", "Listo",
      "Red", "Clave", "Lugar", "Espera", "Conectado", "Fallo", "Conectando",
-     "Sin redes", "Mantén pulsado para volver", "Mayús", "Actualizar", "Actualizar (OTA)", "Instalar", "Reinstalar", "Al día", "Actualizar con el móvil", "Sin versión", "Sin archivo", "Red", "Solo HTTPS", "Ocupado", "Demasiado grande", "Error al escribir", "Archivo incorrecto", "Instalada ahora", "nueva", "Escanea el código", "Rojo", "Verde", "Azul", "Color"],
+     "Sin redes", "Mantén pulsado para volver", "Mayús", "Actualizar", "Actualizar (OTA)", "Instalar", "Reinstalar", "Al día", "Actualizar con el móvil", "Sin versión", "Sin archivo", "Red", "Solo HTTPS", "Ocupado", "Demasiado grande", "Error al escribir", "Archivo incorrecto", "Instalada ahora", "nueva", "Escanea el código", "Rojo", "Verde", "Azul", "Color", "Ajustes de fábrica"],
     # IT
     ["Impostazioni", "Luce", "Ora", "Meteo", "WiFi", "Sistema",
      "Notte", "Frontale", "Modo luce", "Fuso", "Regola estate", "12/24",
      "Acceso", "Spento", "Auto", "Manuale", "Città", "Regola", "Reset", "Lingua", "Unità", "Inverti colori",
      "Da smartphone", "Su questo orologio", "Sì", "No", "Cancella", "OK",
      "Rete", "Password", "Luogo", "Attesa", "Connesso", "Errore", "Connetto",
-     "Nessuna rete", "Tieni premuto per tornare", "Maiusc", "Aggiorna", "Aggiorna (OTA)", "Installa", "Reinstalla", "Aggiornato", "Aggiorna da telefono", "Nessuna versione", "Nessun file", "Rete", "Solo HTTPS", "Occupato", "Troppo grande", "Scrittura", "File errato", "Installata ora", "nuova", "Scansiona il codice", "Rosso", "Verde", "Blu", "Colore"],
+     "Nessuna rete", "Tieni premuto per tornare", "Maiusc", "Aggiorna", "Aggiorna (OTA)", "Installa", "Reinstalla", "Aggiornato", "Aggiorna da telefono", "Nessuna versione", "Nessun file", "Rete", "Solo HTTPS", "Occupato", "Troppo grande", "Scrittura", "File errato", "Installata ora", "nuova", "Scansiona il codice", "Rosso", "Verde", "Blu", "Colore", "Valori di fabbrica"],
     # PT
     ["Definições", "Luz", "Hora", "Tempo", "WiFi", "Sistema",
      "Luz noite", "Frontal", "Modo luz", "Fuso", "Regra de verão", "12/24",
      "Ligado", "Desligado", "Auto", "Manual", "Cidade", "Ajuste", "Reset", "Idioma", "Unidades", "Inverter cores",
      "Pelo smartphone", "Neste relógio", "Sim", "Não", "Apagar", "OK",
      "Rede", "Senha", "Local", "Espera", "Ligado", "Falhou", "A ligar",
-     "Sem redes", "Mantém premido para voltar", "Maiús", "Atualizar", "Atualizar (OTA)", "Instalar", "Reinstalar", "Atual", "Atualizar pelo telemóvel", "Sem versão", "Sem ficheiro", "Rede", "Só HTTPS", "Ocupado", "Demasiado grande", "Erro ao gravar", "Ficheiro errado", "Instalada agora", "nova", "Lê o código", "Vermelho", "Verde", "Azul", "Cor"],
+     "Sem redes", "Mantém premido para voltar", "Maiús", "Atualizar", "Atualizar (OTA)", "Instalar", "Reinstalar", "Atual", "Atualizar pelo telemóvel", "Sem versão", "Sem ficheiro", "Rede", "Só HTTPS", "Ocupado", "Demasiado grande", "Erro ao gravar", "Ficheiro errado", "Instalada agora", "nova", "Lê o código", "Vermelho", "Verde", "Azul", "Cor", "Definições de fábrica"],
     # NL
     ["Instellingen", "Licht", "Tijd", "Weer", "WiFi", "Systeem",
      "Nachtlamp", "Voorlicht", "Lichtmodus", "Tijdzone", "Zomertijdregel", "12/24",
      "Aan", "Uit", "Auto", "Handmatig", "Plaats", "Instellen", "Reset", "Taal", "Eenheid", "Kleuren omkeren",
      "Via smartphone", "Op deze klok", "Ja", "Nee", "Wissen", "Klaar",
      "Netwerk", "Wachtwoord", "Plaats", "Wachten", "Verbonden", "Mislukt", "Verbinden",
-     "Geen netwerk", "Ingedrukt houden om terug te gaan", "Hoofd", "Bijwerken", "Bijwerken (OTA)", "Installeren", "Opnieuw", "Actueel", "Bijwerken via telefoon", "Geen versie", "Geen bestand", "Netwerk", "Alleen HTTPS", "Bezet", "Te groot", "Schrijffout", "Verkeerd bestand", "Nu geïnstalleerd", "nieuw", "Scan de code", "Rood", "Groen", "Blauw", "Kleur"],
+     "Geen netwerk", "Ingedrukt houden om terug te gaan", "Hoofd", "Bijwerken", "Bijwerken (OTA)", "Installeren", "Opnieuw", "Actueel", "Bijwerken via telefoon", "Geen versie", "Geen bestand", "Netwerk", "Alleen HTTPS", "Bezet", "Te groot", "Schrijffout", "Verkeerd bestand", "Nu geïnstalleerd", "nieuw", "Scan de code", "Rood", "Groen", "Blauw", "Kleur", "Fabrieksinstellingen"],
     # PL
     ["Ustawienia", "Światło", "Czas", "Pogoda", "WiFi", "System",
      "Nocne", "Oświetlenie", "Tryb światła", "Strefa", "Reguła letnia", "12/24",
      "Wł.", "Wył.", "Auto", "Ręczny", "Miasto", "Ustaw", "Reset", "Język", "Jednostki", "Odwróć kolory",
      "Przez smartfon", "Na tym zegarze", "Tak", "Nie", "Usuń", "Gotowe",
      "Sieć", "Hasło", "Miejsce", "Czekam", "Połączono", "Błąd", "Łączę",
-     "Brak sieci", "Przytrzymaj, aby wrócić", "Duże", "Aktualizuj", "Aktualizuj (OTA)", "Instaluj", "Ponownie", "Aktualny", "Aktualizuj telefonem", "Brak wersji", "Brak pliku", "Sieć", "Tylko HTTPS", "Zajęte", "Za duży", "Błąd zapisu", "Zły plik", "Teraz zainstalowana", "nowa", "Skanuj kod", "Czerwony", "Zielony", "Niebieski", "Kolor"],
+     "Brak sieci", "Przytrzymaj, aby wrócić", "Duże", "Aktualizuj", "Aktualizuj (OTA)", "Instaluj", "Ponownie", "Aktualny", "Aktualizuj telefonem", "Brak wersji", "Brak pliku", "Sieć", "Tylko HTTPS", "Zajęte", "Za duży", "Błąd zapisu", "Zły plik", "Teraz zainstalowana", "nowa", "Skanuj kod", "Czerwony", "Zielony", "Niebieski", "Kolor", "Ustawienia fabryczne"],
     # SV
     ["Inställningar", "Ljus", "Tid", "Väder", "WiFi", "System",
      "Nattlampa", "Frontljus", "Ljusläge", "Tidszon", "Sommartidsregel", "12/24",
      "På", "Av", "Auto", "Manuell", "Ort", "Inställning", "Reset", "Språk", "Enhet", "Invertera färger",
      "Via smartphone", "På den här klockan", "Ja", "Nej", "Radera", "Klar",
      "Nätverk", "Lösenord", "Plats", "Väntar", "Ansluten", "Misslyckades", "Ansluter",
-     "Inget nät", "Håll intryckt för att gå tillbaka", "Vers", "Uppdatera", "Uppdatera (OTA)", "Installera", "Ominstallera", "Aktuell", "Uppdatera via telefon", "Ingen version", "Ingen fil", "Nätverk", "Bara HTTPS", "Upptagen", "För stor", "Skrivfel", "Fel fil", "Installerad nu", "ny", "Skanna koden", "Röd", "Grön", "Blå", "Färg"],
+     "Inget nät", "Håll intryckt för att gå tillbaka", "Vers", "Uppdatera", "Uppdatera (OTA)", "Installera", "Ominstallera", "Aktuell", "Uppdatera via telefon", "Ingen version", "Ingen fil", "Nätverk", "Bara HTTPS", "Upptagen", "För stor", "Skrivfel", "Fel fil", "Installerad nu", "ny", "Skanna koden", "Röd", "Grön", "Blå", "Färg", "Fabriksinställningar"],
     # DA
     ["Indstillinger", "Lys", "Tid", "Vejr", "WiFi", "System",
      "Natlys", "Frontlys", "Lysfunktion", "Tidszone", "Sommertidsregel", "12/24",
      "Til", "Fra", "Auto", "Manuel", "By", "Opsætning", "Reset", "Sprog", "Enhed", "Invertér farver",
      "Via smartphone", "På dette ur", "Ja", "Nej", "Slet", "Færdig",
      "Netværk", "Adgangskode", "Sted", "Venter", "Forbundet", "Fejlede", "Forbinder",
-     "Intet net", "Hold inde for at gå tilbage", "Store", "Opdater", "Opdater (OTA)", "Installer", "Geninstaller", "Aktuel", "Opdater via telefon", "Ingen version", "Ingen fil", "Netværk", "Kun HTTPS", "Optaget", "For stor", "Skrivefejl", "Forkert fil", "Installeret nu", "ny", "Scan koden", "Rød", "Grøn", "Blå", "Farve"],
+     "Intet net", "Hold inde for at gå tilbage", "Store", "Opdater", "Opdater (OTA)", "Installer", "Geninstaller", "Aktuel", "Opdater via telefon", "Ingen version", "Ingen fil", "Netværk", "Kun HTTPS", "Optaget", "For stor", "Skrivefejl", "Forkert fil", "Installeret nu", "ny", "Scan koden", "Rød", "Grøn", "Blå", "Farve", "Fabriksindstillinger"],
     # NO
     ["Innstillinger", "Lys", "Tid", "Vær", "WiFi", "System",
      "Nattlys", "Frontlys", "Lysmodus", "Tidssone", "Sommertidsregel", "12/24",
      "På", "Av", "Auto", "Manuell", "Sted", "Oppsett", "Reset", "Språk", "Enhet", "Inverter farger",
      "Via smarttelefon", "På denne klokken", "Ja", "Nei", "Slett", "Ferdig",
      "Nettverk", "Passord", "Sted", "Venter", "Tilkoblet", "Feilet", "Kobler til",
-     "Ingen nett", "Hold inne for å gå tilbake", "Store", "Oppdater", "Oppdater (OTA)", "Installer", "På nytt", "Oppdatert", "Oppdater via telefon", "Ingen versjon", "Ingen fil", "Nettverk", "Bare HTTPS", "Opptatt", "For stor", "Skrivefeil", "Feil fil", "Installert nå", "ny", "Skann koden", "Rød", "Grønn", "Blå", "Farge"],
+     "Ingen nett", "Hold inne for å gå tilbake", "Store", "Oppdater", "Oppdater (OTA)", "Installer", "På nytt", "Oppdatert", "Oppdater via telefon", "Ingen versjon", "Ingen fil", "Nettverk", "Bare HTTPS", "Opptatt", "For stor", "Skrivefeil", "Feil fil", "Installert nå", "ny", "Skann koden", "Rød", "Grønn", "Blå", "Farge", "Fabrikkinnstillinger"],
     # FI
     ["Asetukset", "Valo", "Aika", "Sää", "WiFi", "Järjestelmä",
      "Yövalo", "Etovalo", "Valotila", "Aikavyöhyke", "Kesäaikasääntö", "12/24",
      "Päällä", "Pois", "Auto", "Käsi", "Paikka", "Asetus", "Reset", "Kieli", "Yksikkö", "Käännä värit",
      "Puhelimella", "Tällä kellolla", "Kyllä", "Ei", "Poista", "Valmis",
      "Verkko", "Salasana", "Paikka", "Odottaa", "Yhdistetty", "Epäonnistui", "Yhdistää",
-     "Ei verkkoja", "Pidä painettuna palataksesi", "Isot", "Päivitä", "Päivitä (OTA)", "Asenna", "Uudelleen", "Ajantasalla", "Päivitä puhelimella", "Ei versiota", "Ei tiedostoa", "Verkko", "Vain HTTPS", "Varattu", "Liian suuri", "Kirjoitusvirhe", "Väärä tiedosto", "Asennettu nyt", "uusi", "Skannaa koodi", "Punainen", "Vihreä", "Sininen", "Väri"],
+     "Ei verkkoja", "Pidä painettuna palataksesi", "Isot", "Päivitä", "Päivitä (OTA)", "Asenna", "Uudelleen", "Ajantasalla", "Päivitä puhelimella", "Ei versiota", "Ei tiedostoa", "Verkko", "Vain HTTPS", "Varattu", "Liian suuri", "Kirjoitusvirhe", "Väärä tiedosto", "Asennettu nyt", "uusi", "Skannaa koodi", "Punainen", "Vihreä", "Sininen", "Väri", "Tehdasasetukset"],
 ]
 
 MONTHS = [
@@ -113,7 +113,7 @@ KEYS = (" -.'0123456789"
         "äöüÄÖÜßàáâãåæçèéêëìíîïñòóôõøùúûýÿ"
         "ąćęłńśźżĄĆĘŁŃŚŹŻ")
 
-assert all(len(r) == 59 for r in ROWS)
+assert all(len(r) == 60 for r in ROWS)
 assert all(len(m) == 12 for m in MONTHS)
 
 def cstr(s):

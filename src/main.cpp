@@ -26,7 +26,7 @@ constexpr int kMaxCity = 32;
 
 enum class Mode { CLOCK, SETTINGS, COLOR, WIFI_SETUP, ENTRY, UPDATE };
 enum class UpdateView { Portal, Clock };
-enum class InputKind { Language, SetupChoice, SsidList, Password, City, PlaceList, ResetConfirm };
+enum class InputKind { Language, SetupChoice, SsidList, Password, City, PlaceList, ResetConfirm, FactoryConfirm };
 
 Mode mode = Mode::CLOCK;
 UpdateView updateView = UpdateView::Clock;
@@ -156,6 +156,9 @@ void redrawInput() {
   } else if (inputKind == InputKind::ResetConfirm) {
     drawChoiceScreen(text(TextId::Reset), text(TextId::Yes), text(TextId::No), choiceIndex, choicePartial);
     choicePartial = true;
+  } else if (inputKind == InputKind::FactoryConfirm) {
+    drawChoiceScreen(text(TextId::Factory), text(TextId::Yes), text(TextId::No), choiceIndex, choicePartial);
+    choicePartial = true;
   } else if (inputKind == InputKind::SsidList) {
     if (ssidCount == 0) {
       drawSsidScreen(text(TextId::NoNetworks), "", ssidPartial);
@@ -215,11 +218,11 @@ void openLanguage(bool cancelable) {
   redrawInput();
 }
 
-void openInput(InputKind kind, bool cancelable) {
+void openInput(InputKind kind, bool cancelable, int initialChoice = 0) {
   mode = Mode::ENTRY;
   inputKind = kind;
   inputCancelable = cancelable;
-  choiceIndex = 0;
+  choiceIndex = initialChoice;
   choicePartial = false;
   ssidPartial = false;
   redrawInput();
@@ -416,6 +419,9 @@ void selectCurrent() {
   } else if (inputKind == InputKind::ResetConfirm) {
     if (choiceIndex == 0) clearWifiCredentials();
     showSettings();
+  } else if (inputKind == InputKind::FactoryConfirm) {
+    if (choiceIndex == 0) factoryReset();
+    showSettings();
   } else if (inputKind == InputKind::SsidList) {
     if (ssidCount == 0) return;
     cityFromWifi = true;
@@ -504,7 +510,8 @@ void serviceCitySearch() {
 
 void stepBack() {
   if (inputKind == InputKind::Language) return;
-  if (inputKind == InputKind::SetupChoice || inputKind == InputKind::ResetConfirm) {
+  if (inputKind == InputKind::SetupChoice || inputKind == InputKind::ResetConfirm ||
+      inputKind == InputKind::FactoryConfirm) {
     if (inputCancelable) showSettings();
     else if (inputKind == InputKind::SetupChoice) openLanguage(false);
     return;
@@ -541,7 +548,8 @@ void moveInput(int delta) {
   if (inputKind == InputKind::Language) {
     choiceIndex = (choiceIndex + delta) % kLanguageCount;
     if (choiceIndex < 0) choiceIndex += kLanguageCount;
-  } else if (inputKind == InputKind::SetupChoice || inputKind == InputKind::ResetConfirm) {
+  } else if (inputKind == InputKind::SetupChoice || inputKind == InputKind::ResetConfirm ||
+             inputKind == InputKind::FactoryConfirm) {
     choiceIndex = (choiceIndex + delta) % 2;
     if (choiceIndex < 0) choiceIndex += 2;
   } else if (inputKind == InputKind::SsidList) {
@@ -879,6 +887,8 @@ void loop() {
           openInput(InputKind::SetupChoice, true);
         } else if (item.label == TextId::Reset) {
           openInput(InputKind::ResetConfirm, true);
+        } else if (item.label == TextId::Factory) {
+          openInput(InputKind::FactoryConfirm, true, 1);
         } else if (item.label == TextId::UpdatePhone) {
           mode = Mode::UPDATE;
           showUpdatePortal();

@@ -18,7 +18,7 @@ PaperClock features:
 
 The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. The frontlight is the first six LEDs of a WS2812 strip. Color opens red, green, and blue side by side, each from 0 to 255, and the phone page has a color picker for the same three numbers. In Auto it fades out after 10 seconds. In Manual it stays until the next press.
 
-Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, daylight saving, and Wi-Fi are stored on the clock. The phone page repeats those settings and adds the update: check GitHub, install the newer release, or send a `.bin` file or an HTTPS link.
+Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, daylight saving, and Wi-Fi are stored on the clock. System can put every stored setting back to the factory values. The phone page repeats those settings and adds the update: check GitHub, install the newer release, or send a `.bin` file or an HTTPS link.
 
 ## Parts
 

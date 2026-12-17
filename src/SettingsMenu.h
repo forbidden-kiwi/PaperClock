@@ -57,6 +57,8 @@ int getFrontlightChannel(int channel);
 void setFrontlightChannel(int channel, int value);
 void previewFrontlightChannel(int channel, int value);
 void clearFrontlightChannelPreview();
+// Clears every stored setting, including Wi-Fi and the city, then restarts.
+void factoryReset();
 void getFrontlightRgb(int *red, int *green, int *blue);
 bool isEditingFrontlightColor();
 

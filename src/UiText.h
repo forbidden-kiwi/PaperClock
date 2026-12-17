@@ -27,6 +27,7 @@ enum class TextId : uint8_t {
   ScanCode,
   Red, Green, Blue,
   Color,
+  Factory,
   Count
 };
 
