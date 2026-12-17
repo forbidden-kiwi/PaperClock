@@ -22,3 +22,8 @@ void triggerFrontlight();
 
 // Fades out a manual-mode hold. No-op in Auto or when the light is off.
 void endFrontlightManualHold();
+
+// While the color screen is open the six LEDs stay at the saved
+// brightness, including a channel that is being dialed. The on/off
+// timer is left untouched and applies again once this is false.
+void setFrontlightColorHold(bool hold);

@@ -107,6 +107,7 @@ void openColorScreen() {
   colorIndex = 0;
   colorEditing = false;
   clearFrontlightChannelPreview();
+  setFrontlightColorHold(true);
   showColorScreen(false);
 }
 
@@ -821,6 +822,7 @@ void loop() {
       showColorScreen(true);
     } else if (confLong) {
       clearFrontlightChannelPreview();
+      setFrontlightColorHold(false);
       showSettings();
     }
     updateLight(true);

@@ -31,6 +31,8 @@ Adafruit_NeoPixel strip(kLedCount, LED_STRIP_DATA, NEO_GRB + NEO_KHZ800);
 
 // Logical on/off. The pixels follow it through a 400 ms fade.
 bool frontlightOn = false;
+// Color screen forces the pixels on without touching frontlightOn.
+bool colorScreenHold = false;
 // Auto mode only: millis() when the on-period ends and the fade-out starts.
 unsigned long frontlightOffAtMs = 0;
 float fadeFrom = 0;
@@ -115,23 +117,28 @@ void endFrontlightManualHold() {
   fadeToLevel(0);
 }
 
+void setFrontlightColorHold(bool hold) { colorScreenHold = hold; }
+
 void updateLight(bool frontlightKeepAlive) {
   bool changed = false;
 
-  if (frontlightKeepAlive && frontlightOn && !getFrontlightManualMode()) {
-    frontlightOffAtMs = millis() + kFrontlightGraceMs;
-  }
-  if (frontlightOn && !getFrontlightManualMode() && !frontlightKeepAlive &&
-      (long)(frontlightOffAtMs - millis()) <= 0) {
-    frontlightOn = false;
-    fadeToLevel(0);
+  // The color screen borrows the pixels. The timer underneath is not
+  // extended and not expired, so leaving restores the previous light.
+  if (!colorScreenHold) {
+    if (frontlightKeepAlive && frontlightOn && !getFrontlightManualMode()) {
+      frontlightOffAtMs = millis() + kFrontlightGraceMs;
+    }
+    if (frontlightOn && !getFrontlightManualMode() && !frontlightKeepAlive &&
+        (long)(frontlightOffAtMs - millis()) <= 0) {
+      frontlightOn = false;
+      fadeToLevel(0);
+    }
   }
   RgbColor frontlightColor;
   if (isEditingFrontlightIntensity()) {
     // Live preview of the value being dialed, independent of the on-timer.
     frontlightColor = frontlightColorFor(getFrontlightIntensityPreviewPercent() / 100.0f);
-  } else if (isEditingFrontlightColor()) {
-    // The channel being dialed, at the saved brightness, even if the light is off.
+  } else if (colorScreenHold) {
     frontlightColor = frontlightColorFor(getFrontlightIntensityPercent() / 100.0f);
   } else {
     frontlightColor = frontlightColorFor(currentLevel() * (getFrontlightIntensityPercent() / 100.0f));

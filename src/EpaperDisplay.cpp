@@ -794,8 +794,8 @@ void drawChoiceScreen(const char *title, const char *rowA, const char *rowB, int
 void drawColorScreen(int selected, bool editing, int red, int green, int blue, bool partial) {
   // Name over the number, one pill per channel, all on the same line.
   // The pill is sized for the longest name so dialing 9 to 255 does not
-  // resize it. A double outline is the cursor. Filling it means the
-  // knob is changing that channel.
+  // resize it. The outline sits outside the text. The selected pill
+  // has one more pixel. Filling it means the knob is changing that channel.
   const TextId names[] = {TextId::Red, TextId::Green, TextId::Blue};
   const int values[] = {red, green, blue};
   const WideFont &font = GoogleSansFlex_Regular13pt7b;
@@ -818,7 +818,7 @@ void drawColorScreen(int selected, bool editing, int red, int green, int blue, b
   int16_t x0 = (kScreenW - total) / 2;
   if (x0 < 8) x0 = 8;
 
-  if (partial) display.setPartialWindow(0, pillY - 4, kScreenW, pillH + 8);
+  if (partial) display.setPartialWindow(0, pillY - 8, kScreenW, pillH + 16);
   else display.setFullWindow();
   display.firstPage();
   do {
@@ -836,8 +836,13 @@ void drawColorScreen(int selected, bool editing, int red, int green, int blue, b
       if (filled) {
         display.fillRoundRect(x, pillY, pillW, pillH, radius, ink());
       } else {
-        display.drawRoundRect(x, pillY, pillW, pillH, radius, ink());
-        if (active) display.drawRoundRect(x + 1, pillY + 1, pillW - 2, pillH - 2, radius - 1, ink());
+        // Two pixels for every pill, a third on the selected one, all
+        // outside the text box.
+        int layers = active ? 3 : 2;
+        for (int layer = 0; layer < layers; layer++) {
+          display.drawRoundRect(x - layer, pillY - layer, pillW + 2 * layer, pillH + 2 * layer,
+                                radius + layer, ink());
+        }
       }
       int16_t nameW = measureWideText(name[i], font);
       drawWideText(display, x + (pillW - nameW) / 2, nameBaseline, name[i], font, fg);
