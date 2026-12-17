@@ -8,17 +8,25 @@ PaperClock features:
 
 - Weather for one place, in Celsius or Fahrenheit
 - Twelve languages on the panel and on the phone page
+- Time zones from UTC−12 to UTC+14, stopping at either end
+- Daylight saving for Europe, the USA, Australia, New Zealand, or Chile
+- 12- or 24-hour time, with AM/PM in 12-hour mode
 - An optional inverted color scheme
-- 12- or 24-hour time, and daylight saving for Europe, the USA, Australia, New Zealand, or Chile
-- A phone page for the light, the time, the weather, Wi-Fi, and the system settings
-- Joining or resetting Wi-Fi from the clock or from that page
+- A frontlight: brightness from 10% to 100%, Auto or Manual, and a color of red, green, and blue
+- Wi-Fi setup on the phone or on the clock
+- A phone page for the light, the time, the weather, Wi-Fi, and the system settings, with a color picker for the frontlight
 - Updates from the latest GitHub release, from a `.bin` file, or from an HTTPS link, with the progress drawn on the panel
+- Factory settings, which clear everything stored on the clock and restart it
 
 ## What it does
 
-The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. The frontlight is the first six LEDs of a WS2812 strip. Color opens red, green, and blue side by side, each from 0 to 255, and the phone page has a color picker for the same three numbers. In Auto it fades out after 10 seconds. In Manual it stays until the next press.
+The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. Several screens say so along the bottom: holding the knob returns.
 
-Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, daylight saving, and Wi-Fi are stored on the clock. System can put every stored setting back to the factory values. The phone page repeats those settings and adds the update: check GitHub, install the newer release, or send a `.bin` file or an HTTPS link.
+The frontlight is the first six LEDs of a WS2812 strip. In Auto it fades out after 10 seconds. In Manual it stays until the next press. Brightness is a percentage. Color is its own screen under Light: red, green, and blue sit side by side, each in its own pill, each from 0 to 255. While that screen is open the LEDs stay on at the saved brightness, and leaving it restores the light as it was. A clockwise turn raises a value, and the color stops at 0 and 255. The phone page sets the same color with a color picker.
+
+Wi-Fi can be set up two ways. Via smartphone opens a setup network and a code to scan; the phone is then sent to the settings page. On this clock picks the network and the password on the panel. Reset under Wi-Fi forgets only the saved network. Factory settings under System forgets the light, the time, the weather, the place, the language, and the network, then restarts. That choice starts on No.
+
+Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, daylight saving, and Wi-Fi are stored on the clock. With nothing stored yet the clock uses English, UTC+1, Europe, 24-hour time, weather on, Celsius, Auto, 10% brightness, and the warm white at red 255, green 170, blue 60. The phone page repeats those settings and adds the update: check GitHub, install the newer release, or send a `.bin` file or an HTTPS link.
 
 ## Parts
 
