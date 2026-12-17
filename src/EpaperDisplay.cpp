@@ -650,15 +650,29 @@ void updateUpdateClockStatus(const char *status) {
   } while (display.nextPage());
 }
 
+bool insideRoundRect(int px, int py, int w, int h, int rad) {
+  if (px < 0 || py < 0 || px >= w || py >= h) return false;
+  int dx = 0;
+  int dy = 0;
+  if (px < rad) dx = rad - px;
+  else if (px >= w - rad) dx = px - (w - rad - 1);
+  if (py < rad) dy = rad - py;
+  else if (py >= h - rad) dy = py - (h - rad - 1);
+  return dx * dx + dy * dy <= rad * rad;
+}
+
 void drawUpdateProgress(int percent, bool full) {
   if (percent < 0) percent = 0;
   if (percent > 100) percent = 100;
   constexpr int16_t barX = 48;
-  constexpr int16_t barY = 150;
+  constexpr int16_t barY = 144;
   constexpr int16_t barW = 520;
-  constexpr int16_t barH = 22;
+  constexpr int16_t barH = 34;
+  constexpr int16_t stroke = 3;
+  constexpr int period = 12;
+  constexpr int stripe = 6;
   if (full) display.setFullWindow();
-  else display.setPartialWindow(0, barY - 8, kScreenW, 56);
+  else display.setPartialWindow(0, barY - 8, kScreenW, barH + 24);
   display.firstPage();
   do {
     display.fillScreen(paper());
@@ -666,12 +680,41 @@ void drawUpdateProgress(int percent, bool full) {
       drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::Update),
                    GoogleSansFlex_SemiBold25pt7b, ink());
     }
-    display.drawRect(barX, barY, barW, barH, ink());
-    int fill = (barW - 4) * percent / 100;
-    if (fill > 0) display.fillRect(barX + 2, barY + 2, fill, barH - 4, ink());
+    const int rad = barH / 2;
+    const int innerW = barW - 2 * stroke;
+    const int innerH = barH - 2 * stroke;
+    const int innerRad = innerH / 2;
+    const int fillW = innerW * percent / 100;
+    int fillRad = innerRad;
+    if (fillRad > fillW / 2) fillRad = fillW / 2;
+    for (int py = 0; py < barH; py++) {
+      int run = -1;
+      for (int px = 0; px < barW; px++) {
+        bool on = false;
+        if (insideRoundRect(px, py, barW, barH, rad)) {
+          bool inner = insideRoundRect(px - stroke, py - stroke, innerW, innerH, innerRad);
+          if (!inner) {
+            on = true;
+          } else if (fillW > 0 &&
+                     insideRoundRect(px - stroke, py - stroke, fillW, innerH, fillRad)) {
+            int phase = (px - stroke) - (py - stroke);
+            phase %= period;
+            if (phase < 0) phase += period;
+            on = phase < stripe;
+          }
+        }
+        if (on) {
+          if (run < 0) run = px;
+        } else if (run >= 0) {
+          display.drawFastHLine(barX + run, barY + py, px - run, ink());
+          run = -1;
+        }
+      }
+      if (run >= 0) display.drawFastHLine(barX + run, barY + py, barW - run, ink());
+    }
     char buf[8];
     snprintf(buf, sizeof(buf), "%d%%", percent);
-    drawWideText(display, barX + barW + 16, barY + 16, buf, GoogleSansFlex_Regular13pt7b, ink());
+    drawWideText(display, barX + barW + 16, barY + barH - 6, buf, GoogleSansFlex_Regular13pt7b, ink());
   } while (display.nextPage());
 }
 
