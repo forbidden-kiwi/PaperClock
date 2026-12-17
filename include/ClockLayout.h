@@ -39,9 +39,9 @@ constexpr int16_t kSeparatorGapWidth = 62;
 // Partial-refresh region covering both digit groups + the separator,
 // used when only the minute changes.
 constexpr int16_t kClockTimeBoxX = 0;
-constexpr int16_t kClockTimeBoxY = 40;
+constexpr int16_t kClockTimeBoxY = 16;
 constexpr int16_t kClockTimeBoxW = 610;
-constexpr int16_t kClockTimeBoxH = 190;
+constexpr int16_t kClockTimeBoxH = 214;
 
 // Round separator dots between HH and MM (Figma "Group 1": two
 // r~18 circles in a 37x91 box). X is computed at draw time (see

@@ -54,7 +54,12 @@ void formatClock(const struct tm &now) {
   strftime(hourBuf, sizeof(hourBuf), getHour12() ? "%I" : "%H", &now);
   strftime(minuteBuf, sizeof(minuteBuf), "%M", &now);
   ampmBuf[0] = '\0';
-  if (getHour12()) strftime(ampmBuf, sizeof(ampmBuf), "%p", &now);
+  if (getHour12()) {
+    strftime(ampmBuf, sizeof(ampmBuf), "%p", &now);
+    for (char *p = ampmBuf; *p; p++) {
+      if (*p >= 'a' && *p <= 'z') *p = *p - 'a' + 'A';
+    }
+  }
 }
 
 void drawBigTimeText() {
@@ -68,7 +73,13 @@ void drawBigTimeText() {
   int16_t minuteEndX = drawWideText(display, hourEndX + kSeparatorGapWidth, kClockTimeBaselineY, minuteBuf,
                                      GoogleSansCode_SemiBold105pt7b, ink());
   if (ampmBuf[0]) {
-    drawWideText(display, minuteEndX + 12, 144, ampmBuf, GoogleSansFlex_Regular13pt7b, ink());
+    // Above the minutes, on their right edge. The month line beside
+    // the middle of the digits is the wrong place for this label.
+    const WideFont &font = GoogleSansFlex_SemiBold18pt7b;
+    int16_t width = measureWideText(ampmBuf, font);
+    constexpr int16_t digitTop = 57;
+    constexpr int16_t gap = 10;
+    drawWideText(display, minuteEndX - width, digitTop - gap - 1, ampmBuf, font, ink());
   }
 }
 
