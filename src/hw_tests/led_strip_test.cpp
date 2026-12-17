@@ -286,17 +286,15 @@ void setup() {
   Serial.begin(115200);
   delay(500);
 
-  // The MAX98357A amp's I2S pins (BCLK/LRC/DIN) are otherwise left
-  // completely unconfigured by this LED-only test sketch — floating,
-  // they pick up crosstalk from the strip's data line, audible as a
-  // hum through the amp. Holding the pins low as plain GPIO output
-  // stops them floating.
-  pinMode(I2S_BCLK, OUTPUT);
-  digitalWrite(I2S_BCLK, LOW);
-  pinMode(I2S_LRC, OUTPUT);
-  digitalWrite(I2S_LRC, LOW);
-  pinMode(I2S_DIN, OUTPUT);
-  digitalWrite(I2S_DIN, LOW);
+  // Header pins 8, 18 and 17 are not used by the clock. If an amplifier
+  // is still soldered there, hold them low so the strip data line
+  // does not hum through it during this test.
+  pinMode(8, OUTPUT);
+  digitalWrite(8, LOW);
+  pinMode(18, OUTPUT);
+  digitalWrite(18, LOW);
+  pinMode(17, OUTPUT);
+  digitalWrite(17, LOW);
 
   strip.begin();
   strip.clear();

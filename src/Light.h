@@ -6,17 +6,11 @@
 
 void initLight();
 
-// Call once per loop() iteration (like updateAlarmSound()) — resolves
-// both segments' state and pushes it to the strip only when something
-// actually changed. `frontlightKeepAlive` should be true whenever the
-// user is actively in a UI state where the frontlight should stay lit
-// regardless of its own on-timer — Settings open, the alarm time being
-// edited, or the "x min from now" countdown showing (main.cpp) — so it
-// doesn't dim out from under them mid-interaction; only holds an
-// *already* active frontlight on (see triggerFrontlight()), never
-// turns one on from fully off. Once it goes false again, the
-// frontlight starts fading after a short (few-second) grace period —
-// see kFrontlightGraceMs in Light.cpp.
+// Call once per loop(). Pushes the strip only when the light changed.
+// frontlightKeepAlive holds an already-lit frontlight on while a
+// screen other than the clock face is open. It never turns a dark
+// strip on. When it goes false, the light fades after a short grace
+// period (kFrontlightGraceMs in Light.cpp).
 void updateLight(bool frontlightKeepAlive);
 
 // Short press of the encoder button on the clock face. Turning on and

@@ -1,19 +1,12 @@
 #include "EpaperDisplay.h"
 
-#include <ctype.h>
-
 #include <GxEPD2_BW.h>
 #include <qrcode.h>
 #include <Fonts/GoogleSansCodeSemiBoldClock.h>
 #include <Fonts/GoogleSansFlexRegularSmall.h>
 #include <Fonts/GoogleSansFlexBoldSmall.h>
 #include <Fonts/GoogleSansFlexRegularAlarmTime.h>
-#include <Fonts/GoogleSansFlexBoldAlarmTime.h>
-#include <Fonts/GoogleSansFlexRegularAlarmCountdown.h>
 #include <Fonts/GoogleSansCodeMediumDayNumber.h>
-#include <Fonts/GoogleSansFlexSemiBoldWakeTitle.h>
-#include <Fonts/GoogleSansFlexMediumWakeSubtitle.h>
-#include <Fonts/GoogleSansCodeMediumWakeTime.h>
 #include <Fonts/GoogleSansFlexSemiBoldSettingsTitle.h>
 #include <Fonts/GoogleSansFlexSemiBoldSettingsTab.h>
 #include <Fonts/GoogleSansFlexRegularSettingsTab.h>
@@ -23,7 +16,6 @@
 #include "ClockLayout.h"
 #include "WideFont.h"
 #include "Icons.h"
-#include "WakeSubtitles.h"
 #include "UiText.h"
 #include "SettingsMenu.h"
 #include "TimeSync.h"
@@ -43,36 +35,9 @@ GxEPD2_BW<GxEPD2_579_GDEY0579T93, GxEPD2_579_GDEY0579T93::HEIGHT> display(
 uint16_t ink() { return getInvertColors() ? GxEPD_WHITE : GxEPD_BLACK; }
 uint16_t paper() { return getInvertColors() ? GxEPD_BLACK : GxEPD_WHITE; }
 
-char timeBuf[6];    // "HH:MM", used by the alarm-ringing screen
-char hourBuf[3];    // "HH"
-char minuteBuf[3];  // "MM"
-char monthBuf[10];  // "SEPTEMBER"
-char dayBuf[3];     // "21"
-char alarmBuf[6];   // "HH:MM"
-char countdownBuf[24]; // "23h 59min from now"
-
-// Minutes from `now` until the next occurrence of hour:minute (today
-// if still upcoming, tomorrow if already passed or exactly now).
-int minutesUntil(const struct tm &now, int hour, int minute) {
-  int nowMinutes = now.tm_hour * 60 + now.tm_min;
-  int targetMinutes = hour * 60 + minute;
-  int delta = targetMinutes - nowMinutes;
-  if (delta <= 0) delta += 24 * 60;
-  return delta;
-}
-
-void formatCountdown(char *buf, size_t bufSize, const struct tm &now, int alarmHour, int alarmMinute) {
-  int delta = minutesUntil(now, alarmHour, alarmMinute);
-  int hours = delta / 60;
-  int minutes = delta % 60;
-  if (hours > 0 && minutes > 0) {
-    snprintf(buf, bufSize, "%dh %dmin from now", hours, minutes);
-  } else if (hours > 0) {
-    snprintf(buf, bufSize, "%dh from now", hours);
-  } else {
-    snprintf(buf, bufSize, "%dmin from now", minutes);
-  }
-}
+char hourBuf[3];
+char minuteBuf[3];
+char dayBuf[3];
 
 // Draws HH, then a hand-drawn round separator, then MM — rather than
 // printing a font's own ':' glyph, so the dots are reliably round and
@@ -133,10 +98,6 @@ void drawWeatherCorner() {
   // nearly the same height.
   drawWideText(display, x, baseline, getUseFahrenheit() ? "F" : "C",
                GoogleSansFlex_Regular13pt7b, ink());
-}
-
-void toUpper(char *s) {
-  for (; *s; ++s) *s = toupper(static_cast<unsigned char>(*s));
 }
 
 } // namespace
@@ -204,120 +165,6 @@ void updateTimePartial(const struct tm &now) {
   } while (display.nextPage());
 }
 
-void updateAlarmIconPartial(const struct tm &now, int alarmHour, int alarmMinute, bool alarmEnabled, bool bold,
-                             bool showCountdown, bool underlineHour) {
-  snprintf(alarmBuf, sizeof(alarmBuf), "%02d:%02d", alarmHour, alarmMinute);
-  // A disabled alarm has no meaningful "time until" it — gated here,
-  // centrally, rather than trusting every call site to only pass
-  // showCountdown=true when alarmEnabled is also true.
-  bool drawCountdown = showCountdown && alarmEnabled;
-  if (drawCountdown) formatCountdown(countdownBuf, sizeof(countdownBuf), now, alarmHour, alarmMinute);
-
-  // Bold glyphs in this font are a bit wider than regular at the same
-  // nominal size, which would otherwise make the text visibly hop
-  // sideways the moment it turns bold. Center it on the same slot the
-  // regular text would occupy. Vertically the two weights' glyph
-  // metrics are already symmetric around kAlarmTextBaselineY (see
-  // ClockLayout.h), so no separate baseline nudge is needed.
-  const WideFont &font = bold ? GoogleSansFlex_Bold14pt7b : GoogleSansFlex_Regular14pt7b;
-  int16_t regularWidth = measureWideText(alarmBuf, GoogleSansFlex_Regular14pt7b);
-  int16_t actualWidth = measureWideText(alarmBuf, font);
-  int16_t startX = kAlarmTextX + (regularWidth - actualWidth) / 2;
-
-  display.setPartialWindow(kAlarmIconBoxX, kAlarmIconBoxY, kAlarmIconBoxW, kAlarmIconBoxH);
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-    display.drawBitmap(kBellIconX, kBellIconY,
-                        alarmEnabled ? kBellIconBitmap : kBellDisabledIconBitmap,
-                        kBellIconSize, kBellIconSize, ink());
-    drawWideText(display, startX, kAlarmTextBaselineY, alarmBuf, font, ink());
-    if (bold) {
-      // Editing: underline whichever field (hour or minute) rotating
-      // the encoder currently adjusts, so it's clear at a glance which
-      // mode a prior encoder-button press left it in. "HH:" measured
-      // as one string (rather than "HH" + a separately-measured ":")
-      // to get the minute field's start position exactly right
-      // regardless of any inter-glyph spacing this font applies.
-      char hourPart[3];
-      snprintf(hourPart, sizeof(hourPart), "%02d", alarmHour);
-      char hourAndColon[4];
-      snprintf(hourAndColon, sizeof(hourAndColon), "%02d:", alarmHour);
-      int16_t hourWidth = measureWideText(hourPart, font);
-      int16_t hourAndColonWidth = measureWideText(hourAndColon, font);
-      int16_t underlineX = underlineHour ? startX : startX + hourAndColonWidth;
-      int16_t underlineW = underlineHour ? hourWidth : (actualWidth - hourAndColonWidth);
-      display.fillRect(underlineX, kAlarmTextBaselineY + kAlarmUnderlineOffsetY, underlineW,
-                        kAlarmUnderlineThickness, ink());
-    }
-    if (drawCountdown) {
-      drawWideText(display, kAlarmCountdownX, kAlarmCountdownBaselineY, countdownBuf,
-                   GoogleSansFlex_Regular9pt7b, ink());
-    }
-  } while (display.nextPage());
-}
-
-namespace {
-void drawWakeSleepIcons(int snoozeCount) {
-  int count = snoozeCount < kWakeSleepIconMaxCount ? snoozeCount : kWakeSleepIconMaxCount;
-  for (int i = 0; i < count; i++) {
-    display.drawBitmap(kWakeSleepIconX + i * kWakeSleepIconPitch, kWakeSleepIconY,
-                        kSleepIconBitmap, kWakeSleepIconSize, kWakeSleepIconSize, ink());
-  }
-}
-
-// Fixed for the whole ringing session (evaluated once, when the alarm
-// first triggers) — it does not re-evaluate as the ticking clock
-// crosses a boundary mid-session.
-const char *wakeGreeting(int hour) {
-  if (hour >= 5 && hour < 12) return "Good morning!";
-  if (hour >= 12 && hour < 18) return "Good afternoon!";
-  if (hour >= 18) return "Good evening!";
-  return "Goodnight!";
-}
-} // namespace
-
-void drawAlarmScreen(const struct tm &now, int snoozeCount) {
-  strftime(timeBuf, sizeof(timeBuf), "%H:%M", &now);
-
-  // The LED stand-in for sound is driven by main.cpp, not here.
-
-  display.setFullWindow();
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-
-    drawWideText(display, kWakeTextX, kWakeTitleBaselineY, wakeGreeting(now.tm_hour),
-                 GoogleSansFlex_SemiBold33pt7b, ink());
-    drawWideText(display, kWakeTextX, kWakeSubtitleBaselineY, kWakeSubtitles[random(kWakeSubtitlesCount)],
-                 GoogleSansFlex_Medium21pt7b, ink());
-    drawWideText(display, kWakeTextX, kWakeTimeBaselineY, timeBuf,
-                 GoogleSansCode_Medium31pt7b, ink());
-    drawWakeSleepIcons(snoozeCount);
-  } while (display.nextPage());
-}
-
-void updateWakeTimePartial(const struct tm &now) {
-  strftime(timeBuf, sizeof(timeBuf), "%H:%M", &now);
-
-  display.setPartialWindow(kWakeTimeBoxX, kWakeTimeBoxY, kWakeTimeBoxW, kWakeTimeBoxH);
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-    drawWideText(display, kWakeTextX, kWakeTimeBaselineY, timeBuf,
-                 GoogleSansCode_Medium31pt7b, ink());
-  } while (display.nextPage());
-}
-
-void updateWakeSnoozeIconsPartial(int snoozeCount) {
-  display.setPartialWindow(kWakeSleepIconBoxX, kWakeSleepIconBoxY, kWakeSleepIconBoxW, kWakeSleepIconBoxH);
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-    drawWakeSleepIcons(snoozeCount);
-  } while (display.nextPage());
-}
-
 void updateWifiIconPartial(bool connected) {
   display.setPartialWindow(kNoWifiIconX, kNoWifiIconY, kNoWifiIconSize, kNoWifiIconSize);
   display.firstPage();
@@ -335,9 +182,7 @@ namespace {
 // this font) — see ClockLayout.h.
 constexpr int16_t kSettingsPillPaddingX = 10;
 
-// Only the current category's rows are ever visible (max 4, for
-// Alarm) — 10 items at the full row pitch would overflow the 272px
-// screen entirely. This box comfortably covers up to 4 rows + the
+// Only the current category's rows are visible. This box covers up to 4 rows and the
 // editing pill's slight overhang, without needing to know exactly how
 // many rows the current category has.
 constexpr int16_t kSettingsRowsAreaY = 122;
@@ -529,23 +374,6 @@ void updateSettingsRowPartial(int index) {
     drawSettingsRow(index);
   } while (display.nextPage());
 }
-
-void updateSettingsRowLoadingPartial(int index) {
-  int16_t boxY = settingsRowBoxTopY(settingsCategoryRow(index)) - 3;
-  display.setPartialWindow(0, boxY, kScreenW, kSettingsRowPitch + 1);
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-    // Draws the row in its normal (not-yet-editing) state — editing
-    // hasn't actually started yet, since this is called while still
-    // waiting for the SD lock settingsBeginEdit() needs — then appends
-    // "Loading..." in the same slot the "i/N" counter occupies once
-    // editing does start, so it reads as "this row is about to become
-    // editable" rather than a value in its own right.
-    drawSettingsRow(index);
-  } while (display.nextPage());
-}
-
 
 static void paintQr(const char *payload) {
   if (!payload || !payload[0]) return;

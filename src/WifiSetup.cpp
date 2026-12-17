@@ -156,11 +156,8 @@ void handleScan() {
   } else {
     String html = "<ul>";
     for (int i = 0; i < count; i++) {
-      // Clicking a result just fills the SSID field (same small
-      // inline-onclick-JS pattern SoundUpload.cpp uses for its rename
-      // popup) — no escaping of the SSID text, consistent with how
-      // filenames are handled unescaped there too on this
-      // trusted-local-network-only portal.
+      // Clicking a result fills the SSID field. The SSID is not escaped;
+      // the page is only reachable on the local setup network.
       html += "<li><button type='button' onclick=\"document.getElementById('ssid').value='" + WiFi.SSID(i) +
               "'\">" + WiFi.SSID(i) + "</button><span>" + String(WiFi.RSSI(i)) + " dBm</span></li>";
     }

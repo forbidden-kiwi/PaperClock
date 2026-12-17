@@ -12,7 +12,7 @@ void initDisplay();
 // by the first drawFullClockFace()/drawWifiSetupScreen() call.
 void drawBootLogo();
 
-// Full-screen redraw: clock face + date + alarm line. Slower, but
+// Full-screen redraw: time, date, and weather. Slower, but
 // resets any partial-refresh ghosting. Call on boot and periodically.
 void drawFullClockFace(const struct tm &now);
 
@@ -20,46 +20,15 @@ void drawFullClockFace(const struct tm &now);
 // change between full refreshes.
 void updateTimePartial(const struct tm &now);
 
-// Fast partial refresh of just the bell icon + alarm time (+ the
-// countdown line below it). Call when the alarm is toggled on/off, or
-// while its time is being adjusted with the rotary encoder. `bold`
-// shows the time in a heavier weight while an edit is in progress
-// (see main.cpp's `editingAlarm`); while bold, `underlineHour` also
-// draws a short underline below the hour digits (true) or minute
-// digits (false), showing which field the encoder currently adjusts
-// (see main.cpp's `editingAlarmHour`) — ignored while not bold.
-// `showCountdown` shows the "time until alarm" countdown line — not
-// during editing, only for a brief window right after a new time is
-// saved or the alarm is (re)enabled (see main.cpp's
-// `showingAlarmCountdown`); only actually drawn if `alarmEnabled` is
-// also true, regardless of `showCountdown`, since a disabled alarm has
-// no meaningful "time until" it. `now` is needed to compute that
-// countdown.
-// Redraws the weather icon and temperature in the old alarm slot.
+// Weather icon and temperature, top right.
 void updateWeatherPartial();
-
-// Full-screen "wake up" alert, shown once when the alarm first
-// triggers (snoozeCount is always 0 at this point — the ZZZ icon row
-// only appears once a snooze has happened, via
-// updateWakeSnoozeIconsPartial() below).
-void drawAlarmScreen(const struct tm &now, int snoozeCount);
-
-// Fast partial refresh of just the wake screen's current-time text.
-// Call on every minute change while the wake screen is showing —
-// it stays on screen through the whole ringing/snoozing session.
-void updateWakeTimePartial(const struct tm &now);
-
-// Fast partial refresh of just the ZZZ icon row: draws snoozeCount
-// icons (0 hides them). Call whenever the snooze count changes.
-void updateWakeSnoozeIconsPartial(int snoozeCount);
 
 // Fast partial refresh of just the "no wifi" icon (bottom-right
 // corner of the clock face). Call whenever isWifiConnected()
 // (TimeSync.h) changes, while in Mode::CLOCK.
 void updateWifiIconPartial(bool connected);
 
-// Settings menu (see SettingsMenu.h), Figma-matched: title + a 3-tab
-// bar (Alarm/Light/System, bold = current category) + a row list.
+// Settings menu (see SettingsMenu.h): title, tab bar, and the current tab's rows.
 // drawSettingsScreen() is a full-screen redraw; call it once when
 // Settings mode is entered.
 void drawSettingsScreen();
@@ -84,15 +53,6 @@ void updateSettingsRowsAreaPartial();
 // the button auto-repeat timing (see EpaperDisplay.cpp).
 void updateSettingsRowPartial(int index);
 
-// Like updateSettingsRowPartial(), but draws "Loading..." after the
-// row's value instead of that item's normal editing state — for the
-// brief window where entering the "Sound" row has to wait for the SD
-// lock (see main.cpp and SdCard.h's sdTryLock()) because the
-// background audio-preload task currently holds it. Call once right
-// before that wait starts; the eventual updateSettingsRowPartial()
-// once the wait ends naturally overwrites this.
-void updateSettingsRowLoadingPartial(int index);
-
 // Fast partial refresh of exactly two rows in one combined e-paper
 // update, rather than two separate updateSettingsRowPartial() calls.
 // Use this for normal up/down navigation within a category, where the
@@ -101,16 +61,8 @@ void updateSettingsRowLoadingPartial(int index);
 // truly animate a smooth slide between positions).
 void updateSettingsTwoRowsPartial(int indexA, int indexB);
 
-// "Upload sound" screen (System tab's Action item): plain functional
-// text layout, not Figma-matched — title, the URL to browse to
-// (SoundUpload.h), and a status line. Call drawUploadScreen() once
-// when entering Mode::UPLOAD, updateUploadStatusPartial() whenever the
-// status line text changes (not on every loop() iteration).
-// "Connect to wifi" screen (System tab's "WiFi" Action item, or an
-// automatic boot-time fallback — see main.cpp/WifiSetup.h): same plain
-// functional layout style as the upload screen above — title, SSID/
-// password of the board's own AP, a status line, and a QR code (join-
-// network payload instead of a URL). Call drawWifiSetupScreen() once
+// Wi-Fi setup screen: title, the access point's SSID and password,
+// a status line, and a join QR. Call drawWifiSetupScreen() once
 // when entering Mode::WIFI_SETUP, updateWifiSetupStatusPartial()
 // whenever the status line text changes.
 void drawWifiSetupScreen();

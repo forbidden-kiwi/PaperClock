@@ -33,49 +33,29 @@ struct Button {
   int pending = 0;
   unsigned long pressStartMs = 0;
   unsigned long lastRepeatMs = 0;
-  // Long-press support (independent of autoRepeat above, a different
-  // feature: this fires once per hold, not repeatedly) — see
-  // exitButtonLongPressed().
+  // Fires once per hold, not on every repeat.
   bool longPressPending = false;
   bool longPressFired = false;
-  // Fires on release, but only for a hold that never became a long
-  // press — see exitButtonShortReleased().
+  // Fires on release when the hold never became a long press.
   bool shortPressPending = false;
-  // Whether the pending firing currently queued is a sustained/fast
-  // one (auto-repeat continuation, or a quick encoder detent) rather
-  // than a single deliberate press — see rotateStepWasFast() below.
+  // Set when this detent followed the previous one quickly.
   bool lastStepFast = false;
 };
 
-Button menuBtn{BTN_MENU, "MENU"};
-Button exitBtn{BTN_EXIT, "EXIT"};
-Button upBtn{ROTATE_UP, "UP", true};
-Button downBtn{ROTATE_DOWN, "DOWN", true};
-// The loose EC11's push button. Short release and long press are the
-// only button gestures the UI reads.
+// Step counters only. The pin field is unused; the encoder ISR fills pending.
+Button upBtn{-1, "UP"};
+Button downBtn{-1, "DOWN"};
 Button encoderSwBtn{ENCODER_SW, "ENCODER_SW"};
-// Dedicated external "Snooze"/"Alarm on/off" buttons — merged with
-// exitBtn/menuBtn respectively (same pattern as encoderSwBtn above) in
-// exitButtonPressed()/exitButtonLongPressed()/exitButtonShortReleased()/
-// menuButtonPressed(), so main.cpp can't tell which physical button fired.
-Button snoozeBtn{SNOOZE_BTN, "SNOOZE"};
-Button alarmToggleBtn{ALARM_TOGGLE_BTN, "ALARM_TOGGLE"};
 
-// Quadrature decoding for the loose EC11 rotary encoder (Stap 1) —
-// wired alongside, not instead of, the rotate switch above. Standard
-// table-based decode: indexed by (previous 2-bit AB reading << 2 |
-// current 2-bit AB reading), yields +1/-1 per valid quarter-step, 0
-// for a repeated/bounced reading. A full mechanical detent is 4
-// quarter-steps on a typical EC11 — kQuarterStepsPerDetent below is
-// the thing to change first if empirical testing (once this is
-// physically wired) shows it detents differently.
+// Quadrature table: index is (previous AB << 2 | current AB).
+// +1/-1 per valid quarter-step, 0 for a repeat or a bounce.
+// One EC11 detent is 4 quarter-steps.
 constexpr int8_t kQuadratureTable[16] = {
     0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0,
 };
 constexpr int32_t kQuarterStepsPerDetent = 4;
 
-// Two detents completing within this long of each other counts as a
-// "fast" turn (see rotateStepWasFast()). Must be measured right here,
+// Two detents closer than this count as a fast turn. Measured here,
 // inside the ISR — measuring it later in pollAll()/main.cpp would be
 // corrupted by e-paper partial refreshes, which block loop() for
 // hundreds of ms after every step and would make every step look
@@ -133,7 +113,7 @@ void pollButton(Button &b) {
       // Release edge: a "short press" fires here, not on the press
       // edge — and only if this hold never reached the long-press
       // threshold, which is what keeps the two mutually exclusive for
-      // the same physical press (see exitButtonShortReleased()).
+      // the same physical press.
       if (!b.longPressFired) b.shortPressPending = true;
     }
   }
@@ -213,9 +193,6 @@ bool consumeShortPress(Button &b) {
 } // namespace
 
 void initControls() {
-  // Only the external EC11 is an input. The board's own buttons stay
-  // unwired from the UI; upBtn/downBtn below are just counters the
-  // encoder detents accumulate into.
   pinMode(encoderSwBtn.pin, INPUT_PULLUP);
   encoderSwBtn.lastStable = digitalRead(encoderSwBtn.pin);
   encoderSwBtn.lastReading = encoderSwBtn.lastStable;
@@ -231,10 +208,8 @@ namespace {
 void pollAll() {
   pollButton(encoderSwBtn);
 
-  // Fold any newly-completed encoder detent(s) into the same
-  // upBtn/downBtn.pending counters the rotate switch already drives —
-  // rotateUpSteps()/rotateDownSteps() below don't need to know which
-  // physical input actually produced the step(s).
+  // Fold completed detents into upBtn/downBtn. Those are counters,
+  // not the board's rotate switch.
   noInterrupts();
   int32_t rawSteps = encoderRawSteps;
   unsigned long detentMs = encoderLastDetentMs;
@@ -308,10 +283,6 @@ int rotateDownSteps() {
   return n;
 }
 
-// Call right after rotateUpSteps()/rotateDownSteps() returned nonzero,
-// to find out whether the most recently folded-in step was a "fast"
-// one (sustained rotate-switch hold, or a quickly-turned encoder
-// detent). Currently unused — see the declaration in Controls.h.
 bool rotateStepWasFast() { return lastConsumedStepFast; }
 
 bool rotateConfPressed() {
@@ -327,34 +298,4 @@ bool rotateConfLongPressed() {
 bool rotateConfShortReleased() {
   pollAll();
   return consumeShortPress(encoderSwBtn);
-}
-
-bool menuButtonPressed() {
-  pollAll();
-  // Both consume() calls must run unconditionally (not short-circuited
-  // by ||) — same reasoning as rotateConfPressed() above.
-  bool fromBuiltIn = consume(menuBtn);
-  bool fromExternal = consume(alarmToggleBtn);
-  return fromBuiltIn || fromExternal;
-}
-
-bool exitButtonPressed() {
-  pollAll();
-  bool fromBuiltIn = consume(exitBtn);
-  bool fromExternal = consume(snoozeBtn);
-  return fromBuiltIn || fromExternal;
-}
-
-bool exitButtonLongPressed() {
-  pollAll();
-  bool fromBuiltIn = consumeLongPress(exitBtn);
-  bool fromExternal = consumeLongPress(snoozeBtn);
-  return fromBuiltIn || fromExternal;
-}
-
-bool exitButtonShortReleased() {
-  pollAll();
-  bool fromBuiltIn = consumeShortPress(exitBtn);
-  bool fromExternal = consumeShortPress(snoozeBtn);
-  return fromBuiltIn || fromExternal;
 }

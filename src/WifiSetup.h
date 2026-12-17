@@ -9,7 +9,6 @@
 // needing to reflash secrets.h. Entered automatically from main.cpp
 // when boot never obtains a valid time (see TimeSync.h), or manually
 // via the Settings menu's "WiFi" item — same module either way.
-// Mirrors the SoundUpload.h/.cpp module's begin/handle/end lifecycle.
 
 constexpr const char *kWifiSetupApSsid = "PaperClock";
 constexpr const char *kWifiSetupApPassword = "PaperClock2026";
@@ -33,7 +32,7 @@ String getWifiSetupStatusLine();
 // succeeded (credentials already saved via TimeSync.h's
 // saveWifiCredentials() at that point) — main.cpp uses this to time a
 // brief "Connected!" display window before switching back to
-// Mode::CLOCK, the same pattern as the alarm's showingAlarmCountdown.
+// Mode::CLOCK.
 bool isWifiSetupConnected();
 
 // False while a city was submitted and the phone has not picked a match
@@ -43,7 +42,7 @@ bool wifiSetupHasCity();
 
 // "WIFI:T:WPA;S:<ssid>;P:<password>;;" — the standard QR payload
 // format phones use to auto-join a wifi network, built from this
-// module's own AP credentials (not a URL, unlike SoundUpload's QR).
+// module's own AP credentials.
 String getWifiSetupApQrPayload();
 
 // On-display network list. Deduped SSIDs, up to maxCount.

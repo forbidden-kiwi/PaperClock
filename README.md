@@ -1,26 +1,22 @@
 # PaperClock
 
-PaperClock is a simple, distraction-free E-ink clock. No apps, no subscriptions, just a clock without distractions.
+PaperClock is an E-ink clock. It shows the time, the date, and the weather for one place.
 
 ## Features
 
-- **5.79" E-ink screen** - Pleasant for the eyes.
-- **Physical controls** - Rotate the knob to change the alarm time, press the button behind it to activate/deactivate the alarm. Simple.
-- **Wake-up light** - Integrated in the base of the enclosure. Also doubles as a nightlight.
-- **Custom wake-up sounds** - Select built-in wake-up sounds, or upload your own via WiFi.
-- **Frontlight** - Illuminates just the screen in the dark. Stays on when adjusting settings or alarm time.
-- **Customizable** - Adjust the settings (volume, snooze duration, alarm sound, brightness levels...) directly on the device. No app required.
-- **3D-printed enclosure** - Designed with repairability in mind, without compromising on an elegant, timeless aesthetic. 
-- **Open-source software** - Make it your own!
+- **5.79" E-ink screen**
+- **One rotary encoder** - Turn to move. A short press and a long press do the action on the current screen.
+- **Frontlight** - The first six LEDs of the strip light the panel. Auto fades out after 10 seconds. Manual stays on until the next press.
+- **Weather** - One place, Celsius or Fahrenheit.
+- **On the device** - Language, 12/24-hour time, daylight saving, Wi-Fi, and firmware updates. A phone on the same network can open the update page.
 
 ## Hardware
 
-- **Display + MCU:** Elecrow CrowPanel ESP32-S3 5.79" e-paper HMI Display
-- **Audio:** MAX98357A I2S amplifier  + 3W speaker
-- **Lighting:** SK6812 LEDs
-- **Inputs:** EC11 rotary encoder + NO-pushbuttons
+- **Display + MCU:** Elecrow CrowPanel ESP32-S3 5.79" e-paper
+- **Input:** EC11 rotary encoder
+- **Light:** WS2812 strip, data on GPIO 14
 
-The print files for the enclosure can be found on my [Printables page](https://www.printables.com/model/1829351-paperwake-an-esp32-powered-e-ink-alarm-clock)
+The enclosure files are on [Printables](https://www.printables.com/model/1829351-paperwake-an-esp32-powered-e-ink-alarm-clock). That page still uses the old name.
 
 ## Building
 
@@ -33,22 +29,14 @@ cp include/secrets.h.example include/secrets.h
 pio run -e esp32-s3-devkitc-1 -t upload
 ```
 
-See [WIRING.md](WIRING.md) for the full GPIO/pinout reference.
+See [WIRING.md](WIRING.md) for the pins this firmware uses.
 
 ## Status
 
-This is a personal project and still a work in progress... The first prototype is being tested and refined.
-
-## Future improvements
-
-- No power indication: If there is a power outage, the screen "freezes" the current time (given the nature of the E-ink display). A small battery or supercapacitor can be added to draw a warning on the screen before shutting down.
-- Eliminate WiFi-dependency: Avoid relying on WiFi for time synchronization. A future iteration might use an RTC or DCF77 module instead.
-- Frontlight placement: The current enclosure causes the frontlight to cast a shadow over part of the screen, making it difficult to read in the dark.
-- Breakout PCB: Currently, all external components are wired to the development board's GPIO expander using pin headers. A future breakout PCB could integrate the amplifier and provide JST connectors for each external component.
-- Assembly: Improve mounting system for the (recessed)  physical buttons, which are currently challenging to assemble.
+Personal project. The clock needs Wi-Fi for the time and the weather. If power drops, the e-ink image stays as it was.
 
 ## A note on AI
 
-I used Claude quite extensively while developing the firmware for PaperWake. I designed the architecture, UI and overall functionality myself, but relied on AI for a lot of the actual code generation, debugging and iteration.
+I used Claude quite extensively while developing the firmware for PaperClock. I designed the architecture, UI and overall functionality myself, but relied on AI for a lot of the actual code generation, debugging and iteration.
 
 I’m sharing this because I think it’s useful context when looking at the code. I’m not a professional software developer, and AI made it possible for me to build a GUI and firmware that’s way beyond what I could have written from scratch.

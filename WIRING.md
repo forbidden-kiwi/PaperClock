@@ -1,8 +1,10 @@
 # Wiring
 
-## Already built into the CrowPanel board (no wiring needed)
+The firmware drives the e-paper panel, one encoder, and the frontlight strip.
 
-| Component | GPIO |
+## On the CrowPanel
+
+| Signal | GPIO |
 |---|---|
 | E-paper SCK | 12 |
 | E-paper MOSI | 11 |
@@ -10,36 +12,18 @@
 | E-paper DC | 46 |
 | E-paper CS | 45 |
 | E-paper BUSY | 48 |
-| E-paper power (EPD_PWR) | 7 |
-| MENU button | 2 |
-| EXIT button | 1 |
-| Rotate switch UP | 6 |
-| Rotate switch DOWN | 4 |
-| Rotate switch CONF | 5 |
-| TF card SCK | 39 |
-| TF card MISO | 13 |
-| TF card MOSI | 40 |
-| TF card CS | 10 |
-| TF card power | 42 |
-| POWER_LED (temporary sound indicator) | 41 |
+| E-paper power | 7 |
+| Onboard LED | 41 |
 
-## External components
+The onboard LED is driven low at boot and stays off.
 
-| Component | GPIO | Status |
-|---|---|---|
-| EC11 encoder A | 9 |
-| EC11 encoder B | 16 |
-| EC11 encoder push button | 15 |
-| MAX98357A I2S BCLK | 8 |
-| MAX98357A I2S LRC | 18 |
-| MAX98357A I2S DIN | 17 |
-| MAX98357A SD/GAIN | — |
-| WS2812 LED strip DIN | 14 |
-| External "Snooze" button | 20 |
-| External "Alarm on/off" button | 19 |
+## On the expansion header
 
-## Still-free pins (expansion header)
+| Signal | GPIO |
+|---|---|
+| EC11 A | 9 |
+| EC11 B | 16 |
+| EC11 button | 15 |
+| WS2812 DIN | 14 |
 
-- GPIO 38
-- GPIO 21
-- GPIO 3 — deliberately avoided, boot-strapping pin
+The frontlight is pixels 0–5. Later pixels stay off.

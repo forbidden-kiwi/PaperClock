@@ -106,9 +106,8 @@ void maintainWifiAndTime() {
     // Deliberately NOT clearing timeSynced here: the ESP32's system
     // clock keeps ticking on its own hardware timer once set, WiFi/NTP
     // only corrects drift periodically. So a dropped connection no
-    // longer freezes the clock face or blocks alarm checks (loop()
-    // bails out early whenever getCurrentTime() fails) — it just runs
-    // on the last-known time until the next successful resync.
+    // longer freezes the clock face. It keeps the last-known time
+    // until the next successful resync.
     if (wasConnected) {
       Serial.println("[TimeSync] WiFi lost, keeping last-known time");
       wasConnected = false;
