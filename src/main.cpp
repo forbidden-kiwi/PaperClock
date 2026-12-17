@@ -764,9 +764,10 @@ void loop() {
     if (isSettingsEditing()) {
       int index = getSettingsSelectedIndex();
       // Clockwise is upSteps. Values step down in that direction, except
-      // a percentage, which grows as the knob turns clockwise.
+      // a percentage and the time zone, which grow as the knob turns clockwise.
       int delta = upSteps ? -upSteps : downSteps;
-      if (delta != 0 && getSettingsItem(index).style == ValueStyle::Number) delta = -delta;
+      ValueStyle style = getSettingsItem(index).style;
+      if (delta != 0 && (style == ValueStyle::Number || style == ValueStyle::Utc)) delta = -delta;
       if (delta != 0) {
         settingsAdjustDraft(delta);
         updateSettingsRowPartial(index);
