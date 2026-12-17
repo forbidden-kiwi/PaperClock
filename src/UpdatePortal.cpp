@@ -500,11 +500,7 @@ void sendPage() {
   html += "</label><span id='frontOut'></span></div>";
   html += "<input id='front' type='range' min='10' max='100' step='10'>";
   html += "<label for='color'>";
-  html += labelText(TextId::Red);
-  html += " / ";
-  html += labelText(TextId::Green);
-  html += " / ";
-  html += labelText(TextId::Blue);
+  html += labelText(TextId::Color);
   html += "</label><input id='color' type='color' value='#ffaa3c'>";
   html += "<label for='mode'>";
   html += labelText(TextId::FrontMode);
