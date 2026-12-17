@@ -18,7 +18,7 @@ WebServer server(80);
 DNSServer dnsServer;
 bool handlersRegistered = false;
 
-String statusLine = "Waiting for connection";
+String statusLine;
 String lastScanHtml; // populated by handleScan(); empty until the user scans at least once
 bool connecting = false;
 unsigned long connectStartMs = 0;
@@ -111,9 +111,24 @@ void handlePlace() {
   server.send(200, "text/html", String("<html><head>") + kWebPortalHead + "</head><body><main class='card'><p>OK</p></main></body></html>");
 }
 
+// The clock shows "scan the code" while idle. That line is for the
+// panel, not for a phone that has already opened this page.
+bool statusForPhone() {
+  return connecting || statusLine == textUtf8(TextId::Connected) || statusLine == textUtf8(TextId::Failed);
+}
+
+// Phones decide a network is captive when their probe is not the
+// expected success page. Send them straight to this AP's setup page.
+void redirectToPortal() {
+  String url = String("http://") + WiFi.softAPIP().toString() + "/";
+  server.sendHeader("Location", url, true);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(302, "text/plain", "");
+}
+
 void handleRoot() {
-  String html = String("<html><head>") + kWebPortalHead + "</head><body><main class='card'><h3>PaperClock</h3><p>" +
-                 statusLine + "</p>";
+  String html = String("<html><head>") + kWebPortalHead + "</head><body><main class='card'><h3>PaperClock</h3>";
+  if (statusForPhone()) html += "<p>" + statusLine + "</p>";
   if (connecting) {
     // No JS polling needed — the browser just reloads itself every 2s
     // until handleWifiSetup()'s state machine (WifiSetup.cpp) resolves
@@ -222,7 +237,7 @@ void onWifiEvent(WiFiEvent_t event) {
 } // namespace
 
 void beginWifiSetup() {
-  statusLine = textUtf8(TextId::Waiting);
+  statusLine = textUtf8(TextId::ScanCode);
   connecting = false;
   connectedFlag = false;
   placeSettled = true;
@@ -245,6 +260,12 @@ void beginWifiSetup() {
   // starts a real STA attempt.
   WiFi.disconnect();
   WiFi.softAP(kWifiSetupApSsid, kWifiSetupApPassword);
+  // DHCP option 114 (RFC 8910). Newer phones open this URL after
+  // joining, instead of only guessing from a failed internet check.
+  // The QR itself only joins the network; it does not contain a link.
+  if (!WiFi.AP.enableDhcpCaptivePortal()) {
+    Serial.println("[WifiSetup] DHCP captive portal URL was not set");
+  }
   dnsServer.start(53, "*", WiFi.softAPIP());
 
   if (!handlersRegistered) {
@@ -253,9 +274,14 @@ void beginWifiSetup() {
     server.on("/connect", HTTP_POST, handleConnect);
     server.on("/suggest", HTTP_GET, handleSuggest);
     server.on("/place", HTTP_POST, handlePlace);
-    // Catches captive-portal probe URLs phones/laptops request
-    // automatically (e.g. /generate_204, /hotspot-detect.html) so they
-    // pop up this page instead of reporting "no internet".
+    // Connectivity probes. A redirect (rather than the form itself)
+    // is what Android, iOS and Windows treat as "this network wants
+    // a sign-in", so the sheet can open on the setup page.
+    const char *probes[] = {
+        "/generate_204", "/gen_204", "/hotspot-detect.html", "/library/test/success.html",
+        "/connecttest.txt", "/ncsi.txt", "/success.txt", "/canonical.html",
+        "/kindle-wifi/wifistub.html"};
+    for (const char *probe : probes) server.on(probe, HTTP_GET, redirectToPortal);
     server.onNotFound(handleRoot);
     handlersRegistered = true;
   }
