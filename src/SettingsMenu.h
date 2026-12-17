@@ -2,10 +2,10 @@
 
 #include "UiText.h"
 
-// Five tabs, at most four rows each. Rotating past the last row of a
-// tab moves to the next tab, and the last tab wraps back to the first.
+// Six tabs. Rotating past the last row of a tab moves to the next
+// tab, and the last tab wraps back to the first.
 
-enum class SettingCategory { Light, Time, Weather, WiFi, System };
+enum class SettingCategory { Light, Time, Weather, WiFi, System, Update };
 
 enum class SettingType { FunctionalInt, Action };
 
@@ -51,3 +51,21 @@ bool getInvertColors();
 
 bool isEditingFrontlightIntensity();
 int getFrontlightIntensityPreviewPercent();
+
+// Values the phone page can read and write. `writeClockPrefs` clamps
+// and stores them. It sets `redraw` when language or invert changed,
+// and returns true when the time zone itself changed.
+struct ClockPrefs {
+  int frontlight;
+  int frontMode;
+  int timezone;
+  int dst;
+  int hour12;
+  int weather;
+  int language;
+  int fahrenheit;
+  int invert;
+};
+
+void readClockPrefs(ClockPrefs &out);
+bool writeClockPrefs(const ClockPrefs &in, bool *redraw);

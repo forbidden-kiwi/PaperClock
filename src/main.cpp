@@ -25,11 +25,11 @@ constexpr int kMaxPassword = 64;
 constexpr int kMaxCity = 32;
 
 enum class Mode { CLOCK, SETTINGS, WIFI_SETUP, ENTRY, UPDATE };
-enum class UpdateView { Menu, Portal, Clock };
+enum class UpdateView { Portal, Clock };
 enum class InputKind { Language, SetupChoice, SsidList, Password, City, PlaceList, ResetConfirm };
 
 Mode mode = Mode::CLOCK;
-UpdateView updateView = UpdateView::Menu;
+UpdateView updateView = UpdateView::Clock;
 int updateIndex = 0;
 bool updatePartial = false;
 bool updateResultDrawn = false;
@@ -200,24 +200,29 @@ void openInput(InputKind kind, bool cancelable) {
   redrawInput();
 }
 
+const char *otaErrorText(const char *code) {
+  if (!code || !code[0]) return "";
+  if (strcmp(code, "no release") == 0) return text(TextId::NoRelease);
+  if (strcmp(code, "no asset") == 0) return text(TextId::NoAsset);
+  if (strcmp(code, "http") == 0) return text(TextId::NetError);
+  if (strcmp(code, "https") == 0) return text(TextId::HttpsOnly);
+  if (strcmp(code, "busy") == 0) return text(TextId::Busy);
+  if (strcmp(code, "size") == 0) return text(TextId::TooBig);
+  if (strcmp(code, "write") == 0) return text(TextId::WriteFail);
+  if (strcmp(code, "mismatch") == 0) return text(TextId::WrongFile);
+  return code;
+}
+
 void formatUpdateStatus(const OtaSnapshot &shot, char *out, int cap) {
   if (shot.phase == OtaPhase::Checking || shot.phase == OtaPhase::Idle) {
     snprintf(out, cap, "%s", text(TextId::Waiting));
   } else if (shot.error[0]) {
-    snprintf(out, cap, "%s", shot.error);
+    snprintf(out, cap, "%s", otaErrorText(shot.error));
   } else if (shot.available) {
     snprintf(out, cap, "%s  %s", shot.latest, shot.published);
   } else {
     snprintf(out, cap, "%s", text(TextId::UpToDate));
   }
-}
-
-void showUpdateMenu() {
-  updateView = UpdateView::Menu;
-  updatePartial = false;
-  updateShownProgress = -1;
-  drawUpdateMenu(kFirmwareVersion, __DATE__, updateIndex, false);
-  updatePartial = true;
 }
 
 void showUpdateClock() {
@@ -234,15 +239,11 @@ void showUpdateClock() {
 void showUpdatePortal() {
   updateView = UpdateView::Portal;
   updateShownProgress = -1;
+  updateResultDrawn = false;
   beginUpdatePortal();
-  drawUpdateAccess(text(TextId::Portal), updatePortalLine1().c_str(), updatePortalLine2().c_str(),
-                   updatePortalQrPayload().c_str());
-}
-
-void openUpdate() {
-  mode = Mode::UPDATE;
-  updateIndex = 0;
-  showUpdateMenu();
+  otaRequestCheck();
+  drawUpdateAccess(text(TextId::UpdatePhone), updatePortalLine1().c_str(), updatePortalLine2().c_str(),
+                   updatePortalQrPayload().c_str(), text(TextId::Waiting));
 }
 
 bool serviceUpdateProgress() {
@@ -261,6 +262,17 @@ bool serviceUpdateProgress() {
   return true;
 }
 
+void refreshUpdatePortalResult() {
+  if (updateView != UpdateView::Portal || updateResultDrawn) return;
+  OtaSnapshot shot;
+  otaCopy(&shot);
+  if (shot.phase == OtaPhase::Idle || shot.phase == OtaPhase::Checking || shot.phase == OtaPhase::Downloading) return;
+  char status[64];
+  formatUpdateStatus(shot, status, sizeof(status));
+  updateUpdateAccessStatus(text(TextId::UpdatePhone), updatePortalLine2().length() > 0, status);
+  updateResultDrawn = true;
+}
+
 void refreshUpdateClockResult() {
   if (updateView != UpdateView::Clock || updateResultDrawn) return;
   OtaSnapshot shot;
@@ -268,22 +280,17 @@ void refreshUpdateClockResult() {
   if (shot.phase == OtaPhase::Idle || shot.phase == OtaPhase::Checking || shot.phase == OtaPhase::Downloading) return;
   char status[64];
   formatUpdateStatus(shot, status, sizeof(status));
-  drawUpdateClock(kFirmwareVersion, __DATE__, status, updateIndex, false);
-  updatePartial = true;
+  updateUpdateClockStatus(status);
   updateResultDrawn = true;
 }
 
 void moveUpdateSelection(int steps) {
-  if (steps == 0 || (updateView != UpdateView::Menu && updateView != UpdateView::Clock)) return;
+  if (steps == 0 || updateView != UpdateView::Clock) return;
   int previous = updateIndex;
   int dir = steps > 0 ? 1 : -1;
   int count = steps > 0 ? steps : -steps;
   for (int i = 0; i < count; i++) updateIndex = (updateIndex + dir + 2) % 2;
   if (updateIndex == previous) return;
-  if (updateView == UpdateView::Menu) {
-    drawUpdateMenu(kFirmwareVersion, __DATE__, updateIndex, updatePartial);
-    return;
-  }
   OtaSnapshot shot;
   otaCopy(&shot);
   char status[64];
@@ -695,36 +702,47 @@ void loop() {
   }
 
   if (mode == Mode::UPDATE) {
-    if (updateView == UpdateView::Portal) handleUpdatePortal();
+    if (updateView == UpdateView::Portal) {
+      handleUpdatePortal();
+      if (updatePortalTakeRedraw()) {
+        OtaSnapshot shot;
+        otaCopy(&shot);
+        char status[64];
+        formatUpdateStatus(shot, status, sizeof(status));
+        drawUpdateAccess(text(TextId::UpdatePhone), updatePortalLine1().c_str(),
+                         updatePortalLine2().c_str(), updatePortalQrPayload().c_str(), status);
+        if (shot.phase != OtaPhase::Idle && shot.phase != OtaPhase::Checking &&
+            shot.phase != OtaPhase::Downloading) {
+          updateResultDrawn = true;
+        }
+      }
+    }
     if (serviceUpdateProgress()) {
       updateLight(true);
       delay(10);
       return;
     }
+    refreshUpdatePortalResult();
     refreshUpdateClockResult();
     if (upSteps || downSteps) {
       moveUpdateSelection(upSteps - downSteps);
     } else if (confShort) {
-      if (updateView == UpdateView::Menu) {
-        if (updateIndex == 0) showUpdatePortal();
-        else showUpdateClock();
-      } else if (updateView == UpdateView::Clock) {
+      if (updateView == UpdateView::Clock) {
         bool started = updateIndex == 0 ? otaStartInstall() : otaStartReinstall();
         if (!started) {
           OtaSnapshot shot;
           otaCopy(&shot);
           char status[64];
-          if (!shot.error[0]) snprintf(status, sizeof(status), "no asset");
+          if (!shot.error[0]) snprintf(status, sizeof(status), "%s", text(TextId::NoAsset));
           else formatUpdateStatus(shot, status, sizeof(status));
-          drawUpdateClock(kFirmwareVersion, __DATE__, status, updateIndex, false);
+          updateUpdateClockStatus(status);
         } else {
           updateShownProgress = -1;
         }
       }
     } else if (confLong && !otaBusy()) {
       if (updateView == UpdateView::Portal) endUpdatePortal();
-      if (updateView == UpdateView::Menu) showSettings();
-      else showUpdateMenu();
+      showSettings();
     }
     updateLight(true);
     delay(10);
@@ -777,8 +795,12 @@ void loop() {
           openInput(InputKind::SetupChoice, true);
         } else if (item.label == TextId::Reset) {
           openInput(InputKind::ResetConfirm, true);
-        } else if (item.label == TextId::Update) {
-          openUpdate();
+        } else if (item.label == TextId::UpdatePhone) {
+          mode = Mode::UPDATE;
+          showUpdatePortal();
+        } else if (item.label == TextId::UpdateOta) {
+          mode = Mode::UPDATE;
+          showUpdateClock();
         }
       } else {
         settingsBeginEdit();

@@ -21,7 +21,8 @@ enum class TextId : uint8_t {
   Waiting, Connected, Failed, Connecting,
   NoNetworks, ExitHint,
   Shift,
-  Update, OnClock, Install, Reinstall, UpToDate,
+  Update, UpdateOta, Install, Reinstall, UpToDate, UpdatePhone,
+  NoRelease, NoAsset, NetError, HttpsOnly, Busy, TooBig, WriteFail, WrongFile,
   Count
 };
 
@@ -35,6 +36,7 @@ const char *textUtf8(TextId id);
 
 const char *monthName(int monthIndex);
 const char *languageName(int index);
+const char *languageNameUtf8(int index);
 const char *dstRuleName(int rule);
 
 void rebuildKeyboard();

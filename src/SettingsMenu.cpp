@@ -31,7 +31,8 @@ const SettingItem kItems[] = {
     {TextId::Language, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::Language, 0, 11, 1, ""},
     {TextId::Units, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::Units, 0, 1, 1, ""},
     {TextId::Invert, SettingCategory::System, SettingType::FunctionalInt, ValueStyle::OnOff, 0, 1, 1, ""},
-    {TextId::Update, SettingCategory::System, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
+    {TextId::UpdatePhone, SettingCategory::Update, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
+    {TextId::UpdateOta, SettingCategory::Update, SettingType::Action, ValueStyle::None, 0, 0, 0, ""},
 };
 constexpr int kItemCount = sizeof(kItems) / sizeof(kItems[0]);
 
@@ -108,6 +109,14 @@ void settingsBeginEdit() {
 void settingsAdjustDraft(int deltaSteps) {
   if (!editing) return;
   const SettingItem &item = kItems[selectedIndex];
+  // A percentage stops at its ends. Other values keep wrapping.
+  if (item.style == ValueStyle::Number) {
+    int next = draftValue + deltaSteps * item.step;
+    if (next < item.minValue) next = item.minValue;
+    if (next > item.maxValue) next = item.maxValue;
+    draftValue = next;
+    return;
+  }
   int range = item.maxValue - item.minValue;
   int steps = range / item.step;
   int current = (draftValue - item.minValue) / item.step;
@@ -148,3 +157,53 @@ bool isEditingFrontlightIntensity() {
   return editing && valueForIndex(selectedIndex) == &frontlightIntensityPercent;
 }
 int getFrontlightIntensityPreviewPercent() { return draftValue; }
+
+void readClockPrefs(ClockPrefs &out) {
+  out.frontlight = frontlightIntensityPercent;
+  out.frontMode = frontlightManualMode;
+  out.timezone = utcOffsetHours;
+  out.dst = dstRule;
+  out.hour12 = hour12;
+  out.weather = weatherOn;
+  out.language = language;
+  out.fahrenheit = useFahrenheit;
+  out.invert = invertColors;
+}
+
+bool writeClockPrefs(const ClockPrefs &in, bool *redraw) {
+  int front = in.frontlight;
+  if (front < 10) front = 10;
+  if (front > 100) front = 100;
+  front = ((front + 5) / 10) * 10;
+  if (front < 10) front = 10;
+  if (front > 100) front = 100;
+  int mode = in.frontMode ? 1 : 0;
+  int tz = in.timezone;
+  if (tz < -12) tz = -12;
+  if (tz > 12) tz = 12;
+  int dst = in.dst;
+  if (dst < 0 || dst > 5) dst = 1;
+  int h12 = in.hour12 ? 1 : 0;
+  int weather = in.weather ? 1 : 0;
+  int lang = in.language;
+  if (lang < 0 || lang >= kLanguageCount) lang = 0;
+  int units = in.fahrenheit ? 1 : 0;
+  int invert = in.invert ? 1 : 0;
+  bool timeChanged = tz != utcOffsetHours || dst != dstRule;
+  bool langChanged = lang != language;
+  bool invertChanged = invert != invertColors;
+  editing = false;
+  frontlightIntensityPercent = front;
+  frontlightManualMode = mode;
+  utcOffsetHours = tz;
+  dstRule = dst;
+  hour12 = h12;
+  weatherOn = weather;
+  language = lang;
+  useFahrenheit = units;
+  invertColors = invert;
+  persist();
+  if (langChanged) rebuildKeyboard();
+  if (redraw) *redraw = langChanged || invertChanged;
+  return timeChanged;
+}

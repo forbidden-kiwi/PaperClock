@@ -1,5 +1,7 @@
 #include "EpaperDisplay.h"
 
+#include <string.h>
+
 #include <GxEPD2_BW.h>
 #include <qrcode.h>
 #include <Fonts/GoogleSansCodeSemiBoldClock.h>
@@ -210,10 +212,11 @@ const WideFont &settingsTabFont(bool selected) {
 void drawSettingsTabs() {
   SettingCategory current = getSettingsItem(getSettingsSelectedIndex()).category;
   const SettingCategory order[] = {SettingCategory::Light, SettingCategory::Time, SettingCategory::Weather,
-                                    SettingCategory::WiFi, SettingCategory::System};
-  const TextId names[] = {TextId::Light, TextId::Time, TextId::Weather, TextId::WiFi, TextId::System};
+                                    SettingCategory::WiFi, SettingCategory::System, SettingCategory::Update};
+  const TextId names[] = {TextId::Light, TextId::Time, TextId::Weather, TextId::WiFi, TextId::System,
+                           TextId::Update};
   int16_t x = kSettingsTabAlarmX;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 6; i++) {
     bool selected = current == order[i];
     const char *label = text(names[i]);
     const WideFont &font = settingsTabFont(selected);
@@ -463,29 +466,108 @@ void drawWifiSetupScreen() {
   } while (display.nextPage());
 }
 
-void drawUpdateAccess(const char *title, const char *line1, const char *line2, const char *qrPayload) {
+// QR sits on the right, same box paintQr() uses. Titles stop short of it.
+int16_t updateQrLeft() {
+  constexpr int16_t margin = kWifiSetupTitleBaselineY - 36;
+  constexpr int16_t modules = 4 * 3 + 17;
+  constexpr int16_t area = kScreenH - 2 * margin;
+  constexpr int16_t scale = area / modules;
+  constexpr int16_t rendered = modules * scale;
+  return kScreenW - margin - rendered;
+}
+
+// Draws a long title as two lines when one line would run into the QR.
+// Returns the baseline where the next text line can start.
+int16_t drawUpdateTitle(const char *title, int16_t maxX) {
+  if (!title) title = "";
+  const WideFont &big = GoogleSansFlex_SemiBold25pt7b;
+  int16_t x = kWifiSetupTextX;
+  if (x + measureWideText(title, big) <= maxX) {
+    drawWideText(display, x, kWifiSetupTitleBaselineY, title, big, ink());
+    return kWifiSetupSsidBaselineY;
+  }
+  int best = -1;
+  for (int i = 0; title[i]; i++) {
+    if (title[i] != ' ') continue;
+    char left[64];
+    int n = i < (int)sizeof(left) - 1 ? i : (int)sizeof(left) - 1;
+    memcpy(left, title, n);
+    left[n] = '\0';
+    if (x + measureWideText(left, big) <= maxX) best = n;
+  }
+  if (best <= 0) {
+    drawWideText(display, x, kWifiSetupTitleBaselineY, title, GoogleSansFlex_Regular13pt7b, ink());
+    return kWifiSetupSsidBaselineY;
+  }
+  char left[64];
+  memcpy(left, title, best);
+  left[best] = '\0';
+  // Same face on both lines, so the wrap still reads as one heading.
+  constexpr int16_t kHeadingPitch = 52;
+  int16_t second = kWifiSetupTitleBaselineY + kHeadingPitch;
+  drawWideText(display, x, kWifiSetupTitleBaselineY, left, big, ink());
+  drawWideText(display, x, second, title + best + 1, big, ink());
+  return second + 46;
+}
+
+// Baseline of the release line under the address, left of the QR.
+int16_t accessStatusBaseline(const char *title, bool hasLine2, int16_t maxX) {
+  int16_t y = kWifiSetupSsidBaselineY;
+  if (title && title[0]) {
+    const WideFont &big = GoogleSansFlex_SemiBold25pt7b;
+    if (kWifiSetupTextX + measureWideText(title, big) > maxX) y = kWifiSetupTitleBaselineY + 52 + 46;
+  }
+  return y + (hasLine2 ? 64 : 32);
+}
+
+void drawAccessStatus(const char *status, int16_t baseline) {
+  drawWideText(display, kWifiSetupTextX, baseline, status ? status : "",
+               GoogleSansFlex_Regular13pt7b, ink());
+}
+
+void drawUpdateAccess(const char *title, const char *line1, const char *line2, const char *qrPayload,
+                      const char *status) {
+  int16_t maxX = updateQrLeft() - 20;
+  bool hasLine2 = line2 && line2[0];
   display.setFullWindow();
   display.firstPage();
   do {
     display.fillScreen(paper());
-    drawWideText(display, kWifiSetupTextX, kWifiSetupTitleBaselineY, title ? title : "",
-                 GoogleSansFlex_SemiBold25pt7b, ink());
-    drawWideText(display, kWifiSetupTextX, kWifiSetupSsidBaselineY, line1 ? line1 : "",
+    int16_t y = drawUpdateTitle(title, maxX);
+    drawWideText(display, kWifiSetupTextX, y, line1 ? line1 : "",
                  GoogleSansFlex_Regular13pt7b, ink());
-    if (line2 && line2[0]) {
-      drawWideText(display, kWifiSetupTextX, kWifiSetupPasswordBaselineY, line2,
-                   GoogleSansFlex_Regular13pt7b, ink());
+    if (hasLine2) {
+      drawWideText(display, kWifiSetupTextX, y + 32, line2, GoogleSansFlex_Regular13pt7b, ink());
     }
+    drawAccessStatus(status, accessStatusBaseline(title, hasLine2, maxX));
     drawWideText(display, kWifiSetupTextX, kWifiSetupExitHintBaselineY, text(TextId::ExitHint),
                  GoogleSansFlex_Regular13pt7b, ink());
     paintQr(qrPayload);
   } while (display.nextPage());
 }
 
+void updateUpdateAccessStatus(const char *title, bool hasLine2, const char *status) {
+  int16_t maxX = updateQrLeft() - 20;
+  int16_t baseline = accessStatusBaseline(title, hasLine2, maxX);
+  display.setPartialWindow(kWifiSetupTextX, baseline - 22, maxX - kWifiSetupTextX, 30);
+  display.firstPage();
+  do {
+    display.fillScreen(paper());
+    drawAccessStatus(status, baseline);
+  } while (display.nextPage());
+}
+
+void drawRightLine(const char *value, int16_t baseline) {
+  if (!value || !value[0]) return;
+  int16_t width = measureWideText(value, GoogleSansFlex_Regular13pt7b);
+  drawWideText(display, kSettingsRowValueRightX - width, baseline, value,
+               GoogleSansFlex_Regular13pt7b, ink());
+}
+
 void drawUpdateRows(const char *rowA, const char *rowB, int selected) {
   const char *rows[] = {rowA, rowB};
   for (int i = 0; i < 2; i++) {
-    int16_t baseline = 176 + i * kSettingsRowPitch;
+    int16_t baseline = 122 + i * kSettingsRowPitch;
     if (i == selected) {
       int16_t cy = baseline + kSettingsTextCenterYOffsetFromBaseline;
       display.fillCircle(kSettingsIconX + kSettingsIconRadius, cy, kSettingsIconRadius, ink());
@@ -495,41 +577,41 @@ void drawUpdateRows(const char *rowA, const char *rowB, int selected) {
   }
 }
 
-void drawUpdateMenu(const char *version, const char *built, int selected, bool partial) {
-  if (partial) display.setPartialWindow(0, 160, kScreenW, 100);
-  else display.setFullWindow();
-  display.firstPage();
-  do {
-    display.fillScreen(paper());
-    if (!partial) {
-      drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::Update),
-                   GoogleSansFlex_SemiBold25pt7b, ink());
-      drawWideText(display, kSettingsRowLabelX, 96, version ? version : "",
-                   GoogleSansFlex_Regular13pt7b, ink());
-      drawWideText(display, kSettingsRowLabelX, 128, built ? built : "",
-                   GoogleSansFlex_Regular13pt7b, ink());
-    }
-    drawUpdateRows(text(TextId::Portal), text(TextId::OnClock), selected);
-  } while (display.nextPage());
-}
-
 void drawUpdateClock(const char *version, const char *built, const char *status, int selected, bool partial) {
-  if (partial) display.setPartialWindow(0, 160, kScreenW, 100);
+  // Left side only, so the version block on the right is left alone.
+  // The hold hint sits well below this window.
+  if (partial) display.setPartialWindow(0, 100, 420, 82);
   else display.setFullWindow();
   display.firstPage();
   do {
     display.fillScreen(paper());
     if (!partial) {
-      drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::Update),
+      drawWideText(display, kSettingsTitleX, kSettingsTitleBaselineY, text(TextId::UpdateOta),
                    GoogleSansFlex_SemiBold25pt7b, ink());
-      drawWideText(display, kSettingsRowLabelX, 96, version ? version : "",
-                   GoogleSansFlex_Regular13pt7b, ink());
-      drawWideText(display, kSettingsRowLabelX, 128, built ? built : "",
-                   GoogleSansFlex_Regular13pt7b, ink());
-      drawWideText(display, kSettingsRowLabelX, 156, status ? status : "",
+      char ver[24];
+      snprintf(ver, sizeof(ver), "v%s", version ? version : "");
+      drawRightLine(ver, 96);
+      drawRightLine(built, 120);
+      drawRightLine(status, 144);
+      drawWideText(display, kWifiSetupTextX, kWifiSetupExitHintBaselineY, text(TextId::ExitHint),
                    GoogleSansFlex_Regular13pt7b, ink());
     }
     drawUpdateRows(text(TextId::Install), text(TextId::Reinstall), selected);
+  } while (display.nextPage());
+}
+
+void updateUpdateClockStatus(const char *status) {
+  // Right-hand status only. Title, version, date and the two rows stay.
+  constexpr int16_t baseline = 144;
+  constexpr int16_t x = 256;
+  constexpr int16_t y = baseline - 20;
+  constexpr int16_t w = kScreenW - x;
+  constexpr int16_t h = 32;
+  display.setPartialWindow(x, y, w, h);
+  display.firstPage();
+  do {
+    display.fillScreen(paper());
+    drawRightLine(status, baseline);
   } while (display.nextPage());
 }
 

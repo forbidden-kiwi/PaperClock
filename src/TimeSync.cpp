@@ -143,6 +143,8 @@ void clearWifiCredentials() {
   wasConnected = false;
 }
 
+String savedWifiSsid() { return prefs.getString("wifiSsid", ""); }
+
 bool connectToNetwork(const String &ssid, const String &password, unsigned long timeoutMs) {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect(true);

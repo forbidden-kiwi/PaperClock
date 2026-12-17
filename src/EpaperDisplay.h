@@ -68,11 +68,11 @@ void updateSettingsTwoRowsPartial(int indexA, int indexB);
 void drawWifiSetupScreen();
 void updateWifiSetupStatusPartial();
 
-// Update submenu, the reachability screen (home-network URL or the
-// fallback access point), the on-device check, and the progress bar.
-void drawUpdateMenu(const char *version, const char *built, int selected, bool partial = false);
-void drawUpdateAccess(const char *title, const char *line1, const char *line2, const char *qrPayload);
+// Phone-update screen (address and QR) and the on-device check.
+void drawUpdateAccess(const char *title, const char *line1, const char *line2, const char *qrPayload, const char *status);
+void updateUpdateAccessStatus(const char *title, bool hasLine2, const char *status);
 void drawUpdateClock(const char *version, const char *built, const char *status, int selected, bool partial = false);
+void updateUpdateClockStatus(const char *status);
 // `full` draws the title as well. Later calls refresh only the bar.
 void drawUpdateProgress(int percent, bool full);
 

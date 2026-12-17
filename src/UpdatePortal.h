@@ -10,6 +10,10 @@ bool beginUpdatePortal();
 void handleUpdatePortal();
 void endUpdatePortal();
 
+// True once, after a phone-side language or invert change, so the
+// e-paper page can be drawn again with the new setting.
+bool updatePortalTakeRedraw();
+
 bool updatePortalOnLan();
 String updatePortalLine1();
 String updatePortalLine2();

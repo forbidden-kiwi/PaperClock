@@ -28,6 +28,7 @@ void saveWifiCredentials(const String &ssid, const String &password);
 // Drops the saved network and disconnects. City, language, units and
 // the clock settings stay.
 void clearWifiCredentials();
+String savedWifiSsid();
 
 // STA connect used by the on-display setup. Saves the credentials
 // only after the association succeeds.
