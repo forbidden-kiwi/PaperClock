@@ -136,7 +136,7 @@ constexpr int16_t kSettingsTextCenterYOffsetFromBaseline = -8;
 // Value "pill" shown while editing: black rounded-rect (corner radius
 // 10) that hugs the actual rendered value text, not a fixed box —
 // sized/padded so it still fits values of other widths (e.g. "-12",
-// "UTC+12"), and vertically centered on the text (see above) rather
+// "UTC+14"), and vertically centered on the text (see above) rather
 // than Figma's single measured sample, which was ~1-2px off-center.
 constexpr int16_t kSettingsPillHeight = 30;
 constexpr int16_t kSettingsPillCornerRadius = 10;

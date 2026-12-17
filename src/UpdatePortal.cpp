@@ -450,7 +450,7 @@ String translationObject() {
 
 void sendPage() {
   String tzOptions;
-  for (int hour = -12; hour <= 12; hour++) {
+  for (int hour = -12; hour <= 14; hour++) {
     tzOptions += "<option value='" + String(hour) + "'>UTC";
     if (hour >= 0) tzOptions += '+';
     tzOptions += String(hour) + "</option>";

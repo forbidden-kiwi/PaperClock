@@ -21,7 +21,7 @@ int invertColors = 0;
 const SettingItem kItems[] = {
     {TextId::Frontlight, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::Number, 10, 100, 10, "%"},
     {TextId::FrontMode, SettingCategory::Light, SettingType::FunctionalInt, ValueStyle::AutoManual, 0, 1, 1, ""},
-    {TextId::Timezone, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Utc, -12, 12, 1, ""},
+    {TextId::Timezone, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Utc, -12, 14, 1, ""},
     {TextId::Dst, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Dst, 0, 5, 1, ""},
     {TextId::Clock, SettingCategory::Time, SettingType::FunctionalInt, ValueStyle::Hour, 0, 1, 1, ""},
     {TextId::Weather, SettingCategory::Weather, SettingType::FunctionalInt, ValueStyle::OnOff, 0, 1, 1, ""},
@@ -180,7 +180,7 @@ bool writeClockPrefs(const ClockPrefs &in, bool *redraw) {
   int mode = in.frontMode ? 1 : 0;
   int tz = in.timezone;
   if (tz < -12) tz = -12;
-  if (tz > 12) tz = 12;
+  if (tz > 14) tz = 14;
   int dst = in.dst;
   if (dst < 0 || dst > 5) dst = 1;
   int h12 = in.hour12 ? 1 : 0;
