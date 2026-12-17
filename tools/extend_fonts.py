@@ -108,10 +108,14 @@ def render_glyph(font, ch, cap_top, cap_h):
     # Baseline sits at y = 2 + ascent in the canvas (Pillow draws from the top).
     baseline = 2 + ascent
     y_off = miny - baseline
-    # Nudge so a cap's top matches the original 'H' top.
+    # Capitals share H's baseline. An accent above the letter is extra
+    # height, so the bitmap shifts up and the letter stays bottom-flush.
+    # A mark below (cedilla, ogonek) stays top-aligned and hangs down.
     if ch.isupper() or ch in "ÄÖÜÅÆØ":
-        y_off = cap_top
-        # Keep the rendered height; the top alignment matters more than a 1px descent.
+        if ch in "ÇĄĘ":
+            y_off = cap_top
+        else:
+            y_off = cap_top - (mask.size[1] - cap_h)
     x_off = 1
     advance = max(mask.size[0] + 2, int(round(font.getlength(ch))))
     data, metrics = pack_glyph(mask, advance, x_off, y_off)

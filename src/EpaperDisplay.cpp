@@ -729,52 +729,15 @@ void drawUpdateProgress(int percent, bool full) {
   } while (display.nextPage());
 }
 
-// A label with a space is drawn as two lines, so "Über Smartphone"
-// does not sit as one flat phrase. The first word is the lead-in.
-void splitChoiceLabel(const char *label, char *head, int headCap, const char **tail) {
-  *tail = nullptr;
-  if (!label) label = "";
-  const char *space = strchr(label, ' ');
-  if (!space) {
-    strncpy(head, label, headCap - 1);
-    head[headCap - 1] = '\0';
-    return;
-  }
-  int n = (int)(space - label);
-  if (n >= headCap) n = headCap - 1;
-  memcpy(head, label, n);
-  head[n] = '\0';
-  *tail = space + 1;
-}
-
-bool choiceWraps(const char *rowA, const char *rowB) {
-  return (rowA && strchr(rowA, ' ')) || (rowB && strchr(rowB, ' '));
-}
-
 void drawChoiceRows(const char *rowA, const char *rowB, int selected) {
   const char *rows[] = {rowA, rowB};
-  const bool wrapped = choiceWraps(rowA, rowB);
-  // Two lines per choice, then a clear gap before the next choice.
-  constexpr int16_t kWrappedFirstBaseline = 122;
-  constexpr int16_t kWrappedLinePitch = 32;
-  constexpr int16_t kWrappedBlockPitch = 78;
   for (int i = 0; i < 2; i++) {
-    char head[48];
-    const char *tail = nullptr;
-    if (wrapped) splitChoiceLabel(rows[i], head, sizeof(head), &tail);
-    int16_t baseline = wrapped ? kWrappedFirstBaseline + i * kWrappedBlockPitch
-                               : kSettingsRowBaselineY + i * kSettingsRowPitch;
+    int16_t baseline = kSettingsRowBaselineY + i * kSettingsRowPitch;
     if (i == selected) {
-      int16_t anchor = (wrapped && tail && tail[0]) ? baseline + kWrappedLinePitch / 2 : baseline;
-      int16_t cy = anchor + kSettingsTextCenterYOffsetFromBaseline;
+      int16_t cy = baseline + kSettingsTextCenterYOffsetFromBaseline;
       display.fillCircle(kSettingsIconX + kSettingsIconRadius, cy, kSettingsIconRadius, ink());
     }
-    const char *line = wrapped ? head : (rows[i] ? rows[i] : "");
-    drawWideText(display, kSettingsRowLabelX, baseline, line, GoogleSansFlex_Regular13pt7b, ink());
-    if (wrapped && tail && tail[0]) {
-      drawWideText(display, kSettingsRowLabelX, baseline + kWrappedLinePitch, tail,
-                   GoogleSansFlex_Regular13pt7b, ink());
-    }
+    drawWideText(display, kSettingsRowLabelX, baseline, rows[i], GoogleSansFlex_Regular13pt7b, ink());
   }
 }
 
@@ -807,13 +770,8 @@ void drawPlaceList(const char *title, const char *const *rows, int count, int se
 void drawChoiceScreen(const char *title, const char *rowA, const char *rowB, int selected, bool partial) {
   // Two row boxes, plus the few pixels the selection dot hangs above
   // the first row. The title stays outside this window.
-  if (partial) {
-    // Wrapped choices run lower than the single-line Ja/Nein rows.
-    if (choiceWraps(rowA, rowB)) display.setPartialWindow(0, 96, kScreenW, 156);
-    else display.setPartialWindow(0, kSettingsFirstRowBoxTopY - 3, kScreenW, 2 * kSettingsRowPitch + 4);
-  } else {
-    display.setFullWindow();
-  }
+  if (partial) display.setPartialWindow(0, kSettingsFirstRowBoxTopY - 3, kScreenW, 2 * kSettingsRowPitch + 4);
+  else display.setFullWindow();
   display.firstPage();
   do {
     display.fillScreen(paper());
