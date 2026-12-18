@@ -22,7 +22,7 @@ PaperClock features:
 
 The encoder is the only control. Turning it moves, a short press confirms, and holding it steps back. Several screens say so along the bottom: holding the knob returns.
 
-The frontlight is the first six LEDs of a WS2812 strip. In Auto it fades out after 10 seconds. In Manual it stays until the next press. Brightness is a percentage. Color is its own screen under Light: red, green, and blue sit side by side, each in its own pill, each from 0 to 255. While that screen is open the LEDs stay on at the saved brightness, and leaving it restores the light as it was. A clockwise turn raises a value, and the color stops at 0 and 255. The phone page sets the same color with a color picker.
+The frontlight is a WS2812 strip of nine LEDs. In Auto it fades out after 10 seconds. In Manual it stays until the next press. Brightness is a percentage. Color is its own screen under Light: red, green, and blue sit side by side, each in its own pill, each from 0 to 255. While that screen is open the LEDs stay on at the saved brightness, and leaving it restores the light as it was. A clockwise turn raises a value, and the color stops at 0 and 255. The phone page sets the same color with a color picker.
 
 Wi-Fi can be set up two ways. Via smartphone opens a setup network and a code to scan; the phone is then sent to the settings page. On this clock picks the network and the password on the panel. Reset under Wi-Fi forgets only the saved network. Factory settings under System forgets the light, the time, the weather, the place, the language, and the network, then restarts. That choice starts on No.
 
@@ -30,7 +30,7 @@ Weather is one city, in Celsius or Fahrenheit. Language, 12- or 24-hour time, da
 
 ## Parts
 
-An Elecrow CrowPanel ESP32-S3 with the 5.79" e-paper panel, one EC11 encoder, and the LED strip. Data for the strip is GPIO 14. The pins the firmware actually drives are listed in [WIRING.md](WIRING.md).
+An Elecrow CrowPanel ESP32-S3 with the 5.79" e-paper panel, one EC11 encoder, and the LED strip. Data for the strip is GPIO 21. The pins the firmware actually drives are listed in [WIRING.md](WIRING.md).
 
 ## Compiling
 

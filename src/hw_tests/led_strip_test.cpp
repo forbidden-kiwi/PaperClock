@@ -14,12 +14,10 @@
 //   sunrise                      20s simulated sunrise (RGB ramp)
 //   wake / front / all           select which segment subsequent color
 //                                commands (r/g/b, presets, sunrise)
-//                                apply to. front = pixels 0-5, matching
-//                                Light.cpp. wake = pixels 6-16, the rest
-//                                of the strip, which the clock leaves
-//                                dark. Pixels outside the selected
-//                                target keep whatever color they last
-//                                had, so the two ranges stay independent.
+//                                apply to. The strip is 9 pixels and
+//                                the clock lights all of them, so front
+//                                and all are the same range. wake is
+//                                kept as a command and covers no pixels.
 //   help                         reprint this list
 
 #include <Arduino.h>
@@ -28,15 +26,14 @@
 
 namespace {
 
-// Matches the real strip described in PinConfig.h (17 pixels total).
-// Change if testing a different length before it's cut to size.
-constexpr uint16_t kPixelCount = 17;
+// Matches the real strip described in PinConfig.h (9 pixels total).
+constexpr uint16_t kPixelCount = 9;
 
-// front matches Light.cpp. wake is the unused tail of the 17-pixel strip.
-constexpr uint16_t kWakeupSegmentStart = 6;
-constexpr uint16_t kWakeupSegmentCount = 11;
+// front matches Light.cpp. The strip has no unused tail.
+constexpr uint16_t kWakeupSegmentStart = 9;
+constexpr uint16_t kWakeupSegmentCount = 0;
 constexpr uint16_t kFrontlightSegmentStart = 0;
-constexpr uint16_t kFrontlightSegmentCount = 6;
+constexpr uint16_t kFrontlightSegmentCount = 9;
 
 // NEO_GRB is the WS2812 wire order. If "r255" lights green, switch to NEO_RGB.
 Adafruit_NeoPixel strip(kPixelCount, LED_STRIP_DATA, NEO_GRB + NEO_KHZ800);
@@ -237,19 +234,19 @@ void handleCommand(String cmd) {
   if (lower == "sunrise") return runSunrise();
   if (lower == "wake") {
     target = Target::Wakeup;
-    Serial.println(F("Target: unused tail (pixels 6-16)"));
+    Serial.println(F("Target: unused tail (no pixels)"));
     printState();
     return;
   }
   if (lower == "front") {
     target = Target::Frontlight;
-    Serial.println(F("Target: frontlight (pixels 0-5)"));
+    Serial.println(F("Target: frontlight (pixels 0-8)"));
     printState();
     return;
   }
   if (lower == "all") {
     target = Target::All;
-    Serial.println(F("Target: whole strip (pixels 0-16)"));
+    Serial.println(F("Target: whole strip (pixels 0-8)"));
     printState();
     return;
   }

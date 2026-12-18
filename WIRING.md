@@ -21,9 +21,9 @@ The onboard LED is driven low at boot and stays off.
 
 | Signal | GPIO |
 |---|---|
-| EC11 A | 9 |
-| EC11 B | 16 |
-| EC11 button | 15 |
-| WS2812 DIN | 14 |
+| ENC A (CLK) | 15 |
+| ENC B (DT) | 9 |
+| ENC button | 17 |
+| WS2812 DIN | 21 |
 
-The frontlight is pixels 0–5. Later pixels stay off.
+The frontlight is all 9 pixels.

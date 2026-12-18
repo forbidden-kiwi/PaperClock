@@ -17,9 +17,9 @@ constexpr int POWER_LED = 41;
 
 // EC11 on the expansion header. A and B are swapped in the decoder
 // so clockwise counts as up.
-constexpr int ENCODER_A = 9;
-constexpr int ENCODER_B = 16;
-constexpr int ENCODER_SW = 15;
+constexpr int ENCODER_A = 15;
+constexpr int ENCODER_B = 9;
+constexpr int ENCODER_SW = 17;
 
-// WS2812 data. Pixels 0-5 are the frontlight.
-constexpr int LED_STRIP_DATA = 14;
+// WS2812 data. All 9 pixels are the frontlight.
+constexpr int LED_STRIP_DATA = 21;

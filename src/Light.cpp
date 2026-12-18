@@ -8,11 +8,10 @@
 
 namespace {
 
-constexpr uint16_t kLedCount = 17;
-// Frontlight sits at the data-in end of the strip. Pixels past this
-// stay dark.
+constexpr uint16_t kLedCount = 9;
+// The whole strip is the frontlight.
 constexpr uint16_t kFrontlightSegmentStart = 0;
-constexpr uint16_t kFrontlightSegmentCount = 6;
+constexpr uint16_t kFrontlightSegmentCount = 9;
 
 constexpr unsigned long kFrontlightOnMs = 10000;  // full brightness after a short press in Auto
 constexpr unsigned long kFrontlightFadeMs = 400;  // fade in and fade out

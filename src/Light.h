@@ -1,6 +1,6 @@
 #pragma once
 
-// Frontlight on pixels 0-5 of the LED strip.
+// Frontlight on all 9 pixels of the LED strip.
 // A short press of the encoder button on the clock face toggles it
 // (manual) or arms the timed fade (auto).
 
@@ -23,7 +23,7 @@ void triggerFrontlight();
 // Fades out a manual-mode hold. No-op in Auto or when the light is off.
 void endFrontlightManualHold();
 
-// While the color screen is open the six LEDs stay at the saved
+// While the color screen is open the nine LEDs stay at the saved
 // brightness, including a channel that is being dialed. The on/off
 // timer is left untouched and applies again once this is false.
 void setFrontlightColorHold(bool hold);
