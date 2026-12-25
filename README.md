@@ -58,7 +58,7 @@ The six settings pages, in the same order as the tabs.
 
 ## Parts
 
-An Elecrow CrowPanel ESP32-S3 with the 5.79" e-paper panel, one EC11 encoder, and the LED strip. Data for the strip is GPIO 21. The pins the firmware actually drives are listed in [WIRING.md](WIRING.md).
+An Elecrow CrowPanel ESP32-S3 with the 5.79" e-paper panel, one EC11 encoder, and a WS2812 strip of nine LEDs. Data for the strip is GPIO 21. The pins the firmware actually drives are listed in [WIRING.md](WIRING.md).
 
 <p align="center">
   <img src="docs/backside.jpg" alt="Back of the clock, with the encoder on top and the USB-C port" width="720">
